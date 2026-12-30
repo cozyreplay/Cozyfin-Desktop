@@ -8,6 +8,20 @@ Cozyfin Desktop is based on [Jellium Desktop](https://github.com/andrewrabert/je
 
 Cozyfin Desktop is intended for Jellyfin 12.4.
 
+## Screenshots
+
+![Home screen](media/screenshots/home.png)
+
+| Movie library | Series page |
+| :---: | :---: |
+| ![Movie library](media/screenshots/library.png) | ![Series page](media/screenshots/series.png) |
+| **Season episodes** | **Movie page** |
+| ![Season episodes](media/screenshots/episodes.png) | ![Movie page](media/screenshots/movie.png) |
+| **Sign-in page** | **First-run setup** |
+| ![Sign-in page](media/screenshots/sign-in.png) | ![First-run setup](media/screenshots/setup.png) |
+
+<sub>Shown running on the [official Jellyfin demo server](https://demo.jellyfin.org/stable/).</sub>
+
 ## Downloads
 
 Downloads are on the [Releases](https://github.com/cozyreplay/Cozyfin-Desktop/releases) page.
