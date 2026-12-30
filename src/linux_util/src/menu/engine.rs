@@ -4,7 +4,7 @@ use std::num::NonZeroU64;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     ExtentError, Generation, LogicalSize, MenuClose, MenuHandle, MenuHost, MenuItem, MenuMetrics,
     MenuOpenError, MenuOutcome, MenuPaint, MenuPlacement, MenuRequest, MenuSelection,
     MenuShutdownError, PhysicalSize, PopupSurface, Unrepresentable, WindowBasis, WindowExtent,
@@ -68,7 +68,7 @@ impl SoftwareMenu {
         let thread = {
             let emitter = Arc::clone(&emitter);
             std::thread::Builder::new()
-                .name("jfn-menu".into())
+                .name("cozyfin-menu".into())
                 .spawn(move || runtime.block_on(run(&emitter)))
                 .map_err(|source| MenuSpawnError::Thread {
                     thread: "menu render",
@@ -261,7 +261,7 @@ impl MenuHost for SoftwareMenu {
         self.open_impl(req, 0)
     }
 
-    fn hide(&self, handle: MenuHandle) -> Result<(), jfn_platform_abi::MenuHideError> {
+    fn hide(&self, handle: MenuHandle) -> Result<(), cozyfin_platform_abi::MenuHideError> {
         self.emitter.update(|s| {
             if s.session.menu().map(|m| MenuHandle::new(m.id)) != Some(handle) {
                 return None;
@@ -752,7 +752,7 @@ mod tests {
     use std::sync::OnceLock;
     use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 
-    use jfn_platform_abi::{MenuItemId, Scale};
+    use cozyfin_platform_abi::{MenuItemId, Scale};
 
     use super::*;
 

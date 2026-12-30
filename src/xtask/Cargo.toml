@@ -16,6 +16,10 @@ clap = { version = "4", features = ["derive", "env"] }
 download-cef = "3"
 flate2 = "1"
 gix = { workspace = true }
+ring.workspace = true
+semver = "1"
+serde_json.workspace = true
+sha2.workspace = true
 tempfile = "3"
 tar = "0.4"
 zip = { version = "9", default-features = false, features = ["deflate"] }

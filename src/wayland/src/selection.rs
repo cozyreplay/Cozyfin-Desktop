@@ -38,7 +38,7 @@ use wayland_client::{Connection, QueueHandle};
 use wayland_protocols::wp::primary_selection::zv1::client::zwp_primary_selection_device_v1::ZwpPrimarySelectionDeviceV1;
 use wayland_protocols::wp::primary_selection::zv1::client::zwp_primary_selection_source_v1::ZwpPrimarySelectionSourceV1;
 
-use jfn_platform_abi::{OnText, PlatformError};
+use cozyfin_platform_abi::{OnText, PlatformError};
 
 use crate::input::State;
 use crate::wl_state::{InitError, advertised};
@@ -651,7 +651,7 @@ pub struct WlPrimary {
     pub(crate) rt: &'static crate::runtime::WlRuntime,
 }
 
-impl jfn_platform_abi::PrimarySelection for WlPrimary {
+impl cozyfin_platform_abi::PrimarySelection for WlPrimary {
     fn read_text_async(&self, on_done: OnText) -> Result<(), PlatformError> {
         self.rt
             .selections()

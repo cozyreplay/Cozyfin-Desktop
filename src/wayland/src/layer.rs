@@ -6,7 +6,7 @@ use wayland_client::protocol::wl_surface::WlSurface;
 use wayland_client::{Connection, Proxy, QueueHandle};
 use wayland_protocols::wp::viewporter::client::wp_viewport::WpViewport;
 
-use jfn_gpu_paint::WindowTarget;
+use cozyfin_gpu_paint::WindowTarget;
 
 use smithay_client_toolkit::shm::slot::ActivateSlotError;
 
@@ -24,7 +24,7 @@ impl Committed {
 #[derive(Debug, Error)]
 pub enum PresentError {
     #[error("gpu paint failed: {0}")]
-    Gpu(#[from] jfn_gpu_paint::PresentFailed),
+    Gpu(#[from] cozyfin_gpu_paint::PresentFailed),
     #[error("the layer has no wl_surface to present to")]
     NoTarget,
     #[error("the frame is not of the layer's paint tier")]

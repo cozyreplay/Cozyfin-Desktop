@@ -1,12 +1,12 @@
 //! Parses any color string mpv emits or accepts (see
 //! `third_party/mpv/options/m_option.c:2079-2147`).
 
-use jfn_color::{MalformedColor, Rgb};
+use cozyfin_color::{MalformedColor, Rgb};
 
 /// # Errors
 /// [`MalformedColor`] when `s` is no form mpv emits.
 pub fn parse(s: &str) -> Result<Rgb, MalformedColor> {
-    jfn_color::parse_mpv(s.as_bytes())
+    cozyfin_color::parse_mpv(s.as_bytes())
 }
 
 #[cfg(test)]
@@ -19,9 +19,9 @@ mod tests {
     }
 
     #[test]
-    fn forwards_to_jfn_color() {
-        // Trust jfn-color's test suite for the parser itself; just verify
+    fn forwards_to_cozyfin_color() {
+        // Trust cozyfin-color's test suite for the parser itself; just verify
         // wiring with one round-trip.
-        assert_eq!(parse("#ff112233"), jfn_color::parse_mpv(b"#ff112233"));
+        assert_eq!(parse("#ff112233"), cozyfin_color::parse_mpv(b"#ff112233"));
     }
 }

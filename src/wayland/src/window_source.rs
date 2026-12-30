@@ -1,7 +1,7 @@
 //! Native [`WindowSource`]: the Wayland backend owns the toplevel, so live
 //! geometry comes from compositor state, not mpv ingest.
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     AppCreatedWindow, BootGeometry, WindowSource, WindowState, WindowStateError,
 };
 

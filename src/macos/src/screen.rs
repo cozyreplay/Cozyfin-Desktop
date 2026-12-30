@@ -1,4 +1,4 @@
-use jfn_platform_abi::ScreenName;
+use cozyfin_platform_abi::ScreenName;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DisplaySerialNumber(pub u32);

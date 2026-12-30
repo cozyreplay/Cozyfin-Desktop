@@ -1,12 +1,12 @@
 [package]
-name = "jfn-logging"
+name = "cozyfin-logging"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_logging"
+name = "cozyfin_logging"
 crate-type = ["rlib"]
 
 [dependencies]

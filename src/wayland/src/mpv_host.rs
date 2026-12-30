@@ -6,7 +6,7 @@ use std::os::unix::ffi::OsStrExt;
 
 use crate::mpv_proxy::start;
 use crate::runtime::WlRuntime;
-use jfn_platform_abi::{LocalBoxFuture, MpvHost, PlatformInitError, WindowDecorations};
+use cozyfin_platform_abi::{LocalBoxFuture, MpvHost, PlatformInitError, WindowDecorations};
 
 pub struct WaylandMpvHost {
     rt: &'static WlRuntime,
@@ -22,7 +22,7 @@ impl MpvHost for WaylandMpvHost {
     fn prepare<'a>(
         &'a self,
         configured: Option<WindowDecorations>,
-        _gpu: &'a jfn_gpu_paint::Surfaces,
+        _gpu: &'a cozyfin_gpu_paint::Surfaces,
     ) -> LocalBoxFuture<'a, Result<(), PlatformInitError>> {
         Box::pin(start_proxy(self.rt, configured))
     }
@@ -33,7 +33,7 @@ impl MpvHost for WaylandMpvHost {
 
     // the compositor's configure, not the OS, is the authority for this
     // window's size; mpv's `osd-dimensions` is what ingest reads
-    fn logical_content_size(&self) -> Option<jfn_platform_abi::LogicalSize> {
+    fn logical_content_size(&self) -> Option<cozyfin_platform_abi::LogicalSize> {
         None
     }
 

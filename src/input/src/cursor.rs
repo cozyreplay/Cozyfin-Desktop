@@ -7,7 +7,7 @@
 
 use crate::Router;
 use crate::route::Target;
-use jfn_platform_abi::cursor::CursorShape;
+use cozyfin_platform_abi::cursor::CursorShape;
 
 pub(crate) struct Pointer {
     web_shape: Option<CursorShape>,

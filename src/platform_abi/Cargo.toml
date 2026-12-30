@@ -1,19 +1,19 @@
 [package]
-name = "jfn-platform-abi"
+name = "cozyfin-platform-abi"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_platform_abi"
+name = "cozyfin_platform_abi"
 crate-type = ["rlib"]
 
 [dependencies]
 cef.workspace = true
-jfn-color = { path = "../color" }
-jfn-gpu-paint = { path = "../gpu_paint" }
-jfn-paths = { path = "../paths" }
+cozyfin-color = { path = "../color" }
+cozyfin-gpu-paint = { path = "../gpu_paint" }
+cozyfin-paths = { path = "../paths" }
 parking_lot.workspace = true
 serde.workspace = true
 thiserror.workspace = true

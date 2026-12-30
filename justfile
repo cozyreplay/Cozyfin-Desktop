@@ -1,7 +1,7 @@
 set dotenv-load := true
 
-export JELLIUM_DESKTOP_LOG_LEVEL := env_var_or_default("JELLIUM_DESKTOP_LOG_LEVEL", "debug")
-export JELLIUM_DESKTOP_LOG_FILE := env_var_or_default("JELLIUM_DESKTOP_LOG_FILE", "build/run.log")
+export COZYFIN_DESKTOP_LOG_LEVEL := env_var_or_default("COZYFIN_DESKTOP_LOG_LEVEL", "debug")
+export COZYFIN_DESKTOP_LOG_FILE := env_var_or_default("COZYFIN_DESKTOP_LOG_FILE", "build/run.log")
 
 import 'dev/linux/linux.just'
 import 'dev/macos/macos.just'
@@ -48,7 +48,7 @@ test: build
 # Run the JS unit tests (node only; not part of `just test`, which is cargo)
 [group('test')]
 test-js:
-    node --test src/web/input-plugin.test.js
+    node --test src/web/input-plugin.test.js src/web/load-canceller.test.js src/web/passwordless-login.test.js src/web/show-tracks.test.js
 
 # Format workspace
 [group('lint')]

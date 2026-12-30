@@ -84,7 +84,7 @@ pub fn external(dir: &Path) -> Result<Mpv> {
     })
 }
 
-/// Locate the system libmpv through pkg-config. The jfn-mpv build script
+/// Locate the system libmpv through pkg-config. The cozyfin-mpv build script
 /// resolves headers and linkage from the same pkg-config entry.
 pub fn system() -> Result<Mpv> {
     let query = |arg: &str| -> Result<String> {

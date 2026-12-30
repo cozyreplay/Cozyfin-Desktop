@@ -4,7 +4,7 @@
 //! A failure that ends the app travels as an event to the process entry point,
 //! which logs it as it arrives.
 
-use jfn_platform_abi::PlatformError;
+use cozyfin_platform_abi::PlatformError;
 use tokio::sync::{mpsc, watch};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

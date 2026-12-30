@@ -56,7 +56,7 @@ pub async fn open_device(adapter: &wgpu::Adapter) -> Result<Opened, SurfaceLost>
         adapter.create_device_from_hal::<vulkan::Api>(
             open_device,
             &wgpu::DeviceDescriptor {
-                label: Some("jfn_gpu_paint device"),
+                label: Some("cozyfin_gpu_paint device"),
                 required_features: wgpu::Features::empty(),
                 // Adapter limits — the swapchain may be larger than the
                 // downlevel 2048×2048 cap on modern displays.
@@ -288,7 +288,7 @@ unsafe fn import(
     };
 
     let desc = wgpu::TextureDescriptor {
-        label: Some("jfn_gpu_paint dmabuf"),
+        label: Some("cozyfin_gpu_paint dmabuf"),
         size: wgpu::Extent3d {
             width: coded.0,
             height: coded.1,
@@ -447,7 +447,7 @@ unsafe fn import_hal_texture(
     }
 
     let desc = wgpu_hal::TextureDescriptor {
-        label: Some("jfn_gpu_paint dmabuf"),
+        label: Some("cozyfin_gpu_paint dmabuf"),
         size: wgpu::Extent3d {
             width: coded.0,
             height: coded.1,

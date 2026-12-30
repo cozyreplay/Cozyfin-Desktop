@@ -1,12 +1,12 @@
 [package]
-name = "jfn-gpu-paint"
+name = "cozyfin-gpu-paint"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_gpu_paint"
+name = "cozyfin_gpu_paint"
 crate-type = ["rlib"]
 
 [dependencies]

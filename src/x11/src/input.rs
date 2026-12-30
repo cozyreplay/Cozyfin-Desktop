@@ -18,21 +18,21 @@ use x11rb::rust_connection::RustConnection;
 use xcb::{Xid, XidNew, x};
 use xkbcommon::xkb::{self, x11 as xkb_x11};
 
-use jfn_input::{HistoryDirection, PointerFocus, Router};
-use jfn_linux_util::input::{Compose, ComposeError, jfn_input_dispatch_key_raw};
-use jfn_playback::Shutdown;
+use cozyfin_input::{HistoryDirection, PointerFocus, Router};
+use cozyfin_linux_util::input::{Compose, ComposeError, cozyfin_input_dispatch_key_raw};
+use cozyfin_playback::Shutdown;
 
 use crate::conn_source::{XcbSource, XcbSourceError};
 use crate::selection::{SelectionError, Selections};
 use crate::x11_state::{HostServices, PaintServices};
 
-use jfn_input::buttons;
-use jfn_linux_util::xkb::to_cef_mods;
-use jfn_platform_abi::cursor::CursorShape;
-use jfn_platform_abi::event_flags::{
+use cozyfin_input::buttons;
+use cozyfin_linux_util::xkb::to_cef_mods;
+use cozyfin_platform_abi::cursor::CursorShape;
+use cozyfin_platform_abi::event_flags::{
     EVENTFLAG_LEFT_MOUSE_BUTTON, EVENTFLAG_MIDDLE_MOUSE_BUTTON, EVENTFLAG_RIGHT_MOUSE_BUTTON,
 };
-use jfn_platform_abi::{DetachError, ExtentError};
+use cozyfin_platform_abi::{DetachError, ExtentError};
 
 const XKB_KEY_XF86BACK: u32 = 0x1008_ff26;
 const XKB_KEY_XF86FORWARD: u32 = 0x1008_ff27;
@@ -305,8 +305,8 @@ fn update_keymap(conn: &xcb::Connection, st: &mut State) -> Result<(), KeymapErr
     Ok(())
 }
 
-fn window_point(x: i32, y: i32) -> jfn_platform_abi::WindowPoint {
-    jfn_platform_abi::WindowPoint::from_window(f64::from(x), f64::from(y))
+fn window_point(x: i32, y: i32) -> cozyfin_platform_abi::WindowPoint {
+    cozyfin_platform_abi::WindowPoint::from_window(f64::from(x), f64::from(y))
 }
 
 const fn cef_modifiers(st: &State) -> u32 {
@@ -318,16 +318,16 @@ fn view_point(
     host: &HostServices,
     x: i32,
     y: i32,
-) -> Result<jfn_platform_abi::LogicalPoint, ExtentError> {
+) -> Result<cozyfin_platform_abi::LogicalPoint, ExtentError> {
     let parent = host.parent.load();
     let extent = crate::scale::extent(
-        jfn_platform_abi::PhysicalSize {
+        cozyfin_platform_abi::PhysicalSize {
             w: parent.width,
             h: parent.height,
         },
         parent.scale,
     )?;
-    Ok(extent.to_logical_point(jfn_platform_abi::PhysicalPoint { x, y }))
+    Ok(extent.to_logical_point(cozyfin_platform_abi::PhysicalPoint { x, y }))
 }
 
 fn handle_key(st: &mut State, detail: u8, pressed: bool) -> Result<(), InputError> {
@@ -595,7 +595,7 @@ fn apply_cursor(st: &mut CursorState, shape: CursorShape) -> Result<(), InputErr
             conn.free_pixmap(pix)?;
             blank
         } else {
-            let name = jfn_linux_util::cursor::icon_for(shape).name();
+            let name = cozyfin_linux_util::cursor::icon_for(shape).name();
             let id = st.cursor_handle.load_cursor(&**conn, name)?;
             if id == x11rb::NONE {
                 return Ok(());
@@ -683,7 +683,7 @@ fn dispatch_input_event(router: &Router, focus: &mut PointerFocus, ev: QueuedInp
             native,
             modifiers,
             pressed,
-        } => jfn_input_dispatch_key_raw(router, sym, native, modifiers, pressed),
+        } => cozyfin_input_dispatch_key_raw(router, sym, native, modifiers, pressed),
         QueuedInputEvent::Char {
             cp,
             modifiers,
@@ -823,7 +823,7 @@ pub fn start(
     };
 
     let input_join = std::thread::Builder::new()
-        .name("jfn-x11-input-dispatch".into())
+        .name("cozyfin-x11-input-dispatch".into())
         .spawn({
             let shutdown = shutdown.clone();
             move || {
@@ -833,7 +833,7 @@ pub fn start(
         })?;
 
     let cursor_join = std::thread::Builder::new()
-        .name("jfn-x11-cursor".into())
+        .name("cozyfin-x11-cursor".into())
         .spawn({
             move || {
                 cursor_thread_body(host, &paint, cursor_shapes)
@@ -844,7 +844,7 @@ pub fn start(
     let stop = Arc::new(Notify::new());
     let loop_stop = stop.clone();
     let join = std::thread::Builder::new()
-        .name("jfn-x11-input".into())
+        .name("cozyfin-x11-input".into())
         .spawn({
             let shutdown = shutdown.clone();
             move || input_thread_body(st, &loop_stop, &shutdown).inspect_err(|_| shutdown.request())

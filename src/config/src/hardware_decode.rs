@@ -33,6 +33,10 @@ pub const fn hwdec_options() -> &'static [&'static str] {
 pub struct Hwdec(&'static str);
 
 impl Hwdec {
+    /// mpv picks the hardware decoder.
+    pub const AUTO: Self = Self("auto");
+    pub const OFF: Self = Self(HWDEC_DEFAULT);
+
     /// The mpv `hwdec` option value.
     #[must_use]
     pub const fn as_str(self) -> &'static str {

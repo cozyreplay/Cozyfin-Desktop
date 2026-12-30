@@ -21,7 +21,7 @@ pub mod xkb;
 
 use std::os::unix::ffi::OsStrExt as _;
 
-use jfn_platform_abi::{CefPaths, WindowDecorations};
+use cozyfin_platform_abi::{CefPaths, WindowDecorations};
 
 /// # Errors
 /// Fails when the executable path cannot be resolved or names no directory.

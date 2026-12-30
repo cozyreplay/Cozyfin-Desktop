@@ -8,9 +8,9 @@ use std::ops::ControlFlow;
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
-use jfn_color::Rgb;
-use jfn_mpv::{Event, FIRE_AND_FORGET_REPLY, Handle, PropertyValue};
-use jfn_platform_abi::{DisplayBackend, ExtentError, LogicalSize, Scale, WindowStateError};
+use cozyfin_color::Rgb;
+use cozyfin_mpv::{Event, FIRE_AND_FORGET_REPLY, Handle, PropertyValue};
+use cozyfin_platform_abi::{DisplayBackend, ExtentError, LogicalSize, Scale, WindowStateError};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::watch;
 
@@ -31,7 +31,7 @@ pub enum WindowModeError {
 
 /// The installed platform: the scale it reports, and the logical content size
 /// the OS holds where the OS is the authority for it.
-struct PlatformCtx<'a>(&'a dyn jfn_platform_abi::Platform);
+struct PlatformCtx<'a>(&'a dyn cozyfin_platform_abi::Platform);
 
 impl IngestCtx for PlatformCtx<'_> {
     fn scale(&self) -> Result<Scale, WindowStateError> {
@@ -60,7 +60,7 @@ impl CoordinatorHandle {
     pub async fn ingest_mpv_event(
         &self,
         event: &Event,
-        platform: &dyn jfn_platform_abi::Platform,
+        platform: &dyn cozyfin_platform_abi::Platform,
     ) -> Result<ControlFlow<()>, IngestError> {
         let outs = ingest_event_for_ffi(event, self.observed(), &PlatformCtx(platform))?;
         let (flow, replaced) = self.dispatch(outs);
@@ -161,7 +161,7 @@ impl CoordinatorHandle {
     ///
     /// # Errors
     /// Any other mpv error for the read.
-    pub fn seed_display_hz(&self, mpv: &Handle) -> jfn_mpv::Result<()> {
+    pub fn seed_display_hz(&self, mpv: &Handle) -> cozyfin_mpv::Result<()> {
         match mpv.get_property::<f64>("display-fps") {
             Ok(fps) => {
                 if fps > 0.0 {
@@ -169,7 +169,9 @@ impl CoordinatorHandle {
                 }
                 Ok(())
             }
-            Err(e) if e.code == jfn_mpv::sys::mpv_error::MPV_ERROR_PROPERTY_UNAVAILABLE => Ok(()),
+            Err(e) if e.code == cozyfin_mpv::sys::mpv_error::MPV_ERROR_PROPERTY_UNAVAILABLE => {
+                Ok(())
+            }
             Err(e) => Err(e),
         }
     }
@@ -185,19 +187,19 @@ impl CoordinatorHandle {
 /// Backend selection skips `osd-dimensions`, `fullscreen`,
 /// `window-maximized` and `window-id` on Wayland, X11 and Windows — the
 /// app owns the toplevel there, so the host window feeds dims and mode through the native
-/// [`jfn_platform_abi::WindowSource`] (via [`jfn_platform_abi::WindowChanges`] →
+/// [`cozyfin_platform_abi::WindowSource`] (via [`cozyfin_platform_abi::WindowChanges`] →
 /// [`CoordinatorHandle::reconcile_window_mode`]) instead, and mpv's own properties
 /// either never change (mode) or describe an embedded child, not the
 /// window.
 ///
 /// # Errors
 /// The mpv error for the first property mpv did not observe.
-pub fn observe_mpv_properties(mpv: &Handle, backend: DisplayBackend) -> jfn_mpv::Result<()> {
+pub fn observe_mpv_properties(mpv: &Handle, backend: DisplayBackend) -> cozyfin_mpv::Result<()> {
     use crate::ingest::observe_id::{
         CACHE_STATE, CORE_IDLE, DISPLAY_FPS, DURATION, FULLSCREEN, OSD_DIMS, PAUSE,
         PAUSED_FOR_CACHE, SEEKING, SPEED, TIME_POS, VIDEO_FRAME_INFO, WINDOW_ID, WINDOW_MAX,
     };
-    use jfn_mpv::sys::mpv_format;
+    use cozyfin_mpv::sys::mpv_format;
 
     // window-id precedes osd-dimensions so the platform's window handle
     // resolves before the first digest asks the platform for scale.
@@ -256,7 +258,7 @@ pub enum IngestionStartError {
     #[error("mpv ingest thread: {ingest}; {events}")]
     IngestThreadAndEvents {
         ingest: std::io::Error,
-        events: jfn_mpv::EventLoopError,
+        events: cozyfin_mpv::EventLoopError,
     },
 }
 
@@ -265,27 +267,27 @@ pub enum IngestionError {
     #[error("mpv event: {0}")]
     Ingest(#[from] IngestError),
     #[error("mpv background color: {0}")]
-    BackgroundColor(#[source] jfn_mpv::Error),
+    BackgroundColor(#[source] cozyfin_mpv::Error),
     #[error("window fullscreen: {0}")]
-    Fullscreen(#[from] jfn_platform_abi::PlatformError),
+    Fullscreen(#[from] cozyfin_platform_abi::PlatformError),
     #[error(transparent)]
-    EventLoop(#[from] jfn_mpv::EventLoopError),
+    EventLoop(#[from] cozyfin_mpv::EventLoopError),
     #[error("the mpv ingest thread panicked")]
     IngestThreadPanicked,
     #[error("{events}; {ingest}")]
     EventLoopAndIngest {
-        events: jfn_mpv::EventLoopError,
+        events: cozyfin_mpv::EventLoopError,
         ingest: Box<Self>,
     },
 }
 
 pub struct MpvIngestion {
-    events: jfn_mpv::EventLoop,
+    events: cozyfin_mpv::EventLoop,
     ingest: JoinHandle<Result<(), IngestionError>>,
 }
 
 impl MpvIngestion {
-    /// Spawn the [`jfn_mpv::EventLoop`] drain thread plus the ingest
+    /// Spawn the [`cozyfin_mpv::EventLoop`] drain thread plus the ingest
     /// consumer thread that reads its receiver. An ingest thread that fails
     /// requests the app's shutdown; [`Self::stop`] returns why.
     ///
@@ -302,10 +304,10 @@ impl MpvIngestion {
             .enable_time()
             .build()
             .map_err(IngestionStartError::Runtime)?;
-        let (events, rx) = jfn_mpv::EventLoop::spawn(Arc::clone(&mpv))
+        let (events, rx) = cozyfin_mpv::EventLoop::spawn(Arc::clone(&mpv))
             .map_err(IngestionStartError::EventThread)?;
         let ingest = thread::Builder::new()
-            .name("jfn-mpv-ingest".into())
+            .name("cozyfin-mpv-ingest".into())
             .spawn(move || {
                 let ended = rt.block_on(ingest_events(rx, &mpv, &playback, theme_color));
                 if ended.is_err() {

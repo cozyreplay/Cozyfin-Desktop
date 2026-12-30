@@ -14,22 +14,22 @@ use objc2_io_kit::{
     kIOPMAssertionLevelOn, kIOReturnSuccess,
 };
 
-use jfn_platform_abi::geometry::{
+use cozyfin_platform_abi::geometry::{
     Bounds, ClampError, MpvScreen, PlacedGeometry, ScreenName, TargetScreen, WindowPlacement,
     clamp_to_screen,
 };
-pub use jfn_platform_abi::{
-    Content, DisplayBackend, JfnRect, PaintFrame, Platform, Presented, Visibility,
+pub use cozyfin_platform_abi::{
+    Content, CozyfinRect, DisplayBackend, PaintFrame, Platform, Presented, Visibility,
     VisibilityCommit, WindowDecorations,
 };
-use jfn_playback::CoordinatorHandle;
-use jfn_playback::sink_core::RunningSink;
-use jfn_playback::window_source::MpvWindowSource;
+use cozyfin_playback::CoordinatorHandle;
+use cozyfin_playback::sink_core::RunningSink;
+use cozyfin_playback::window_source::MpvWindowSource;
 
 use crate::dispatch::{post_to_main, run_on_main_async, wake_main_queue};
 use crate::init::{ApplicationTargets, CallbackFailures, PlayerWindow, macos_early_init};
 use crate::screen::{DisplaySerialNumber, ScreenIdentity};
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     AllocError, DetachError, PlatformError, WindowStateError, points_to_pixels,
 };
 
@@ -66,7 +66,7 @@ fn inhibit_idle(
         IdleInhibitLevel::System => CFString::from_str("PreventUserIdleSystemSleep"),
         IdleInhibitLevel::None => return Ok(()),
     };
-    let name = CFString::from_str("Jellium Desktop media playback");
+    let name = CFString::from_str("Cozyfin Desktop media playback");
 
     io_kit(unsafe {
         IOPMAssertionCreateWithName(
@@ -184,8 +184,8 @@ pub fn macos_clamp_window_geometry(g: &WindowGeometry) -> Result<PlacedGeometry,
     )
 }
 
-// jfn_input_macos_set_cursor lives in src/macos/src/input.rs (Rust).
-use crate::input::{Cursor, jfn_input_macos_set_cursor};
+// cozyfin_input_macos_set_cursor lives in src/macos/src/input.rs (Rust).
+use crate::input::{Cursor, cozyfin_input_macos_set_cursor};
 
 // =====================================================================
 // Message pump / NSApplication run loop / wake.
@@ -312,8 +312,8 @@ fn macos_wake_main_loop(failures: &CallbackFailures) {
 /// it completes. Work that does `DispatchQueue.main.sync` (e.g. mpv's VO
 /// uninit during TerminateDestroy) finishes without deadlocking main.
 pub fn macos_run_blocking(
-    work: jfn_platform_abi::blocking::Work,
-) -> Result<(), jfn_platform_abi::BlockingError> {
+    work: cozyfin_platform_abi::blocking::Work,
+) -> Result<(), cozyfin_platform_abi::BlockingError> {
     extern "C" fn sigalrm_noop(_: std::ffi::c_int) {}
     let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     struct Completion(std::sync::Arc<std::sync::atomic::AtomicBool>);
@@ -326,14 +326,14 @@ pub fn macos_run_blocking(
         }
     }
     let completion = Completion(done.clone());
-    let t = jfn_platform_abi::blocking::spawn_preserving(work, |work| {
+    let t = cozyfin_platform_abi::blocking::spawn_preserving(work, |work| {
         use nix::sys::signal::{SigHandler, Signal, signal};
         unsafe { signal(Signal::SIGALRM, SigHandler::Handler(sigalrm_noop)) }?;
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_time()
             .build()?;
         std::thread::Builder::new()
-            .name("jfn-blocking".into())
+            .name("cozyfin-blocking".into())
             .spawn(move || {
                 let _completion = completion;
                 runtime.block_on(work);
@@ -417,14 +417,14 @@ use crate::compositor::Compositor;
 // Backend impl
 // =====================================================================
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     IdleInhibitLevel, LocalBoxFuture, MenuDelivery, MenuKind, OnText, Scale, SurfaceHandle,
     SurfaceSize, WindowGeometry, WindowPos,
 };
 
-/// MPNowPlaying-backed [`jfn_platform_abi::MediaSink`].
-impl jfn_platform_abi::MediaSink for MacosPlatform {
-    fn start(&self, _instance: &jfn_platform_abi::Instance) -> Result<(), PlatformError> {
+/// MPNowPlaying-backed [`cozyfin_platform_abi::MediaSink`].
+impl cozyfin_platform_abi::MediaSink for MacosPlatform {
+    fn start(&self, _instance: &cozyfin_platform_abi::Instance) -> Result<(), PlatformError> {
         let started = crate::sink::start(self.playback.clone())?;
         *self.sink.lock() = Some(started);
         Ok(())
@@ -438,7 +438,7 @@ impl jfn_platform_abi::MediaSink for MacosPlatform {
 
 pub struct MacosPlatform {
     playback: CoordinatorHandle,
-    router: std::sync::Arc<jfn_input::Router>,
+    router: std::sync::Arc<cozyfin_input::Router>,
     window_source: MpvWindowSource,
     /// Shared with the hosts, the compositor and the main-queue blocks that
     /// act on the window.
@@ -449,7 +449,7 @@ pub struct MacosPlatform {
     application_targets: parking_lot::Mutex<Option<ApplicationTargets>>,
     /// The process's GPU device, handed over by [`Platform::init`]; every
     /// surface allocated after that presents with it.
-    gpu: std::sync::OnceLock<std::sync::Arc<jfn_gpu_paint::Surfaces>>,
+    gpu: std::sync::OnceLock<std::sync::Arc<cozyfin_gpu_paint::Surfaces>>,
     idle_assertion: parking_lot::Mutex<IOPMAssertionID>,
     open_about: std::sync::Arc<dyn Fn() + Send + Sync>,
     cursor: std::sync::Arc<parking_lot::Mutex<Cursor>>,
@@ -469,7 +469,7 @@ impl Platform for MacosPlatform {
         WindowDecorations::ServerThemed
     }
 
-    fn early_init(&self) -> Result<(), jfn_platform_abi::PlatformInitError> {
+    fn early_init(&self) -> Result<(), cozyfin_platform_abi::PlatformInitError> {
         *self.application_targets.lock() = macos_early_init(
             &self.playback,
             &self.router,
@@ -481,14 +481,14 @@ impl Platform for MacosPlatform {
 
     fn init<'a>(
         &'a self,
-        _access: &'a jfn_platform_abi::LifecycleAccess,
+        _access: &'a cozyfin_platform_abi::LifecycleAccess,
         _rt: &'a tokio::runtime::Handle,
-        gpu: std::sync::Arc<jfn_gpu_paint::Surfaces>,
+        gpu: std::sync::Arc<cozyfin_gpu_paint::Surfaces>,
         _mpv: *mut c_void,
-    ) -> LocalBoxFuture<'a, Result<(), jfn_platform_abi::PlatformInitError>> {
+    ) -> LocalBoxFuture<'a, Result<(), cozyfin_platform_abi::PlatformInitError>> {
         Box::pin(async move {
             self.gpu.set(gpu).map_err(|_| {
-                jfn_platform_abi::PlatformInitError::backend(
+                cozyfin_platform_abi::PlatformInitError::backend(
                     "macOS GPU device installation",
                     "already initialized",
                 )
@@ -504,8 +504,8 @@ impl Platform for MacosPlatform {
 
     fn cleanup<'a>(
         &'a self,
-        _access: &'a jfn_platform_abi::LifecycleAccess,
-    ) -> LocalBoxFuture<'a, Result<(), jfn_platform_abi::DetachError>> {
+        _access: &'a cozyfin_platform_abi::LifecycleAccess,
+    ) -> LocalBoxFuture<'a, Result<(), cozyfin_platform_abi::DetachError>> {
         Box::pin(async {
             self.window.detach(&self.compositor);
             Ok(())
@@ -516,13 +516,13 @@ impl Platform for MacosPlatform {
     // cleanup
     fn post_window_cleanup(
         &self,
-        _access: &jfn_platform_abi::LifecycleAccess,
-    ) -> Result<(), jfn_platform_abi::HostReleaseError> {
+        _access: &cozyfin_platform_abi::LifecycleAccess,
+    ) -> Result<(), cozyfin_platform_abi::HostReleaseError> {
         Ok(())
     }
 
-    fn window_decoration_options(&self) -> jfn_platform_abi::DecorationOptions {
-        jfn_platform_abi::DecorationOptions::all()
+    fn window_decoration_options(&self) -> cozyfin_platform_abi::DecorationOptions {
+        cozyfin_platform_abi::DecorationOptions::all()
     }
 
     // the decorations setting has no effect here
@@ -531,8 +531,8 @@ impl Platform for MacosPlatform {
     }
 
     // AppKit draws the titlebar; the app draws none
-    fn effective_decorations(&self) -> jfn_platform_abi::EffectiveDecorations {
-        jfn_platform_abi::EffectiveDecorations::ServerSide
+    fn effective_decorations(&self) -> cozyfin_platform_abi::EffectiveDecorations {
+        cozyfin_platform_abi::EffectiveDecorations::ServerSide
     }
 
     // CEF runs hardware-accelerated on macOS
@@ -558,7 +558,7 @@ impl Platform for MacosPlatform {
         // present one with.
         let gpu = self.gpu.get().ok_or(AllocError::Uninitialized)?;
         Ok(SurfaceHandle::from_ptr(self.compositor.alloc_surface(
-            jfn_platform_abi::Overlay::Web,
+            cozyfin_platform_abi::Overlay::Web,
             std::sync::Arc::clone(gpu),
         )?))
     }
@@ -566,12 +566,12 @@ impl Platform for MacosPlatform {
     fn alloc_shell_overlay(&self) -> Result<SurfaceHandle, AllocError> {
         let gpu = self.gpu.get().ok_or(AllocError::Uninitialized)?;
         Ok(SurfaceHandle::from_ptr(self.compositor.alloc_surface(
-            jfn_platform_abi::Overlay::Shell,
+            cozyfin_platform_abi::Overlay::Shell,
             std::sync::Arc::clone(gpu),
         )?))
     }
 
-    fn free_surface(&self, s: SurfaceHandle) -> Result<(), jfn_platform_abi::DetachError> {
+    fn free_surface(&self, s: SurfaceHandle) -> Result<(), cozyfin_platform_abi::DetachError> {
         self.compositor.free_surface(s.as_ptr());
         Ok(())
     }
@@ -603,7 +603,10 @@ impl Platform for MacosPlatform {
             .resize(s.as_ptr(), size, self.failures.clone());
     }
 
-    fn surface_window_target(&self, s: SurfaceHandle) -> Option<jfn_platform_abi::WindowTarget> {
+    fn surface_window_target(
+        &self,
+        s: SurfaceHandle,
+    ) -> Option<cozyfin_platform_abi::WindowTarget> {
         self.compositor.window_target(s.as_ptr())
     }
 
@@ -615,19 +618,19 @@ impl Platform for MacosPlatform {
         MenuDelivery::Host(&self.menu)
     }
 
-    fn mpv_host(&self) -> &dyn jfn_platform_abi::MpvHost {
+    fn mpv_host(&self) -> &dyn cozyfin_platform_abi::MpvHost {
         &self.mpv_host
     }
 
-    fn cef_host(&self) -> Option<&dyn jfn_platform_abi::CefHost> {
+    fn cef_host(&self) -> Option<&dyn cozyfin_platform_abi::CefHost> {
         Some(&self.cef_host)
     }
 
-    fn media_session(&self) -> &dyn jfn_platform_abi::MediaSink {
+    fn media_session(&self) -> &dyn cozyfin_platform_abi::MediaSink {
         self
     }
 
-    fn cef_paths(&self) -> std::io::Result<jfn_platform_abi::CefPaths> {
+    fn cef_paths(&self) -> std::io::Result<cozyfin_platform_abi::CefPaths> {
         let exe = std::env::current_exe().and_then(std::fs::canonicalize)?;
         let app_contents = exe
             .parent()
@@ -636,7 +639,7 @@ impl Platform for MacosPlatform {
         let framework = app_contents
             .join("Frameworks")
             .join("Chromium Embedded Framework.framework");
-        Ok(jfn_platform_abi::CefPaths {
+        Ok(cozyfin_platform_abi::CefPaths {
             framework_dir_path: Some(framework),
             browser_subprocess_path: Some(exe),
             ..Default::default()
@@ -659,16 +662,16 @@ impl Platform for MacosPlatform {
             .map_err(|error| PlatformError::new("fullscreen toggle", error))
     }
 
-    fn resize_gate(&self) -> Option<&dyn jfn_platform_abi::ResizeGate> {
+    fn resize_gate(&self) -> Option<&dyn cozyfin_platform_abi::ResizeGate> {
         Some(&self.compositor.resize_gate)
     }
 
     // AppKit draws the titlebar
-    fn titlebar_controls(&self) -> Option<&dyn jfn_platform_abi::TitlebarControls> {
+    fn titlebar_controls(&self) -> Option<&dyn cozyfin_platform_abi::TitlebarControls> {
         None
     }
 
-    fn scale(&self) -> Result<Scale, jfn_platform_abi::WindowStateError> {
+    fn scale(&self) -> Result<Scale, cozyfin_platform_abi::WindowStateError> {
         macos_scale(&self.window)
     }
 
@@ -677,20 +680,20 @@ impl Platform for MacosPlatform {
     }
 
     // mpv creates the NSWindow; ingest's extent cell is its live geometry
-    fn window_owner(&self) -> jfn_platform_abi::WindowOwner<'_> {
-        jfn_platform_abi::WindowOwner::Mpv(&self.window_source)
+    fn window_owner(&self) -> cozyfin_platform_abi::WindowOwner<'_> {
+        cozyfin_platform_abi::WindowOwner::Mpv(&self.window_source)
     }
 
     fn window_position(
         &self,
-    ) -> Result<Option<WindowPlacement>, jfn_platform_abi::WindowStateError> {
+    ) -> Result<Option<WindowPlacement>, cozyfin_platform_abi::WindowStateError> {
         macos_window_position(&self.window)
     }
 
     fn clamp_window_geometry(
         &self,
         g: &WindowGeometry,
-    ) -> Result<PlacedGeometry, jfn_platform_abi::geometry::ClampError> {
+    ) -> Result<PlacedGeometry, cozyfin_platform_abi::geometry::ClampError> {
         macos_clamp_window_geometry(g)
     }
 
@@ -709,9 +712,9 @@ impl Platform for MacosPlatform {
 
     fn set_cursor(
         &self,
-        shape: jfn_platform_abi::cursor::CursorShape,
+        shape: cozyfin_platform_abi::cursor::CursorShape,
     ) -> Result<(), PlatformError> {
-        jfn_input_macos_set_cursor(&self.cursor, shape);
+        cozyfin_input_macos_set_cursor(&self.cursor, shape);
         Ok(())
     }
 
@@ -723,7 +726,7 @@ impl Platform for MacosPlatform {
     fn follow_theme_color(
         &self,
         rt: &tokio::runtime::Handle,
-        mut theme_color: tokio::sync::watch::Receiver<jfn_color::Rgb>,
+        mut theme_color: tokio::sync::watch::Receiver<cozyfin_color::Rgb>,
     ) -> Result<(), PlatformError> {
         theme_color.mark_changed();
         let failures = self.failures.clone();
@@ -764,15 +767,15 @@ impl Platform for MacosPlatform {
 
     fn run_blocking(
         &self,
-        work: jfn_platform_abi::blocking::Work,
-    ) -> LocalBoxFuture<'_, Result<(), jfn_platform_abi::BlockingError>> {
+        work: cozyfin_platform_abi::blocking::Work,
+    ) -> LocalBoxFuture<'_, Result<(), cozyfin_platform_abi::BlockingError>> {
         Box::pin(async move { macos_run_blocking(work) })
     }
 }
 
 pub fn make_macos_platform(
     playback: CoordinatorHandle,
-    router: std::sync::Arc<jfn_input::Router>,
+    router: std::sync::Arc<cozyfin_input::Router>,
     open_about: std::sync::Arc<dyn Fn() + Send + Sync>,
 ) -> Box<dyn Platform> {
     let failures = CallbackFailures::new(playback.shutdown().clone());

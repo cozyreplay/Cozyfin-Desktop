@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run inside the appimage build container (jellium-desktop-appimage:base).
+# Run inside the appimage build container (cozyfin-desktop-appimage:base).
 # Bind mounts (set up by `just appimage build`):
 #   /src           rw  -- repo root (CEF must be populated by host)
 #   /build         rw  -- cargo incremental state, persists on host
@@ -15,7 +15,7 @@ ARCH="$(uname -m)"
 cd /src
 
 cargo xtask build --out /build
-strip /build/*.so /build/jellium-desktop
+strip /build/*.so /build/cozyfin-desktop
 
 BUILD=/build
 
@@ -25,7 +25,7 @@ rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share"
 
 # Binary + CEF resources (CEF finds resources relative to /proc/self/exe)
-cp "$BUILD"/jellium-desktop "$APPDIR/usr/bin/"
+cp "$BUILD"/cozyfin-desktop "$APPDIR/usr/bin/"
 cp "$BUILD"/*.pak "$APPDIR/usr/bin/"
 cp "$BUILD"/icudtl.dat "$APPDIR/usr/bin/"
 cp "$BUILD"/v8_context_snapshot.bin "$APPDIR/usr/bin/"
@@ -58,11 +58,11 @@ cp /usr/share/crypto-policies/DEFAULT/gnutls.txt \
 mkdir -p "$APPDIR/usr/share/applications" \
          "$APPDIR/usr/share/icons/hicolor/scalable/apps" \
          "$APPDIR/usr/share/metainfo"
-cp /src/resources/linux/net.nullsum.JelliumDesktop.desktop \
+cp /src/resources/linux/io.github.cozyreplay.CozyfinDesktop.desktop \
    "$APPDIR/usr/share/applications/"
-cp /src/resources/linux/net.nullsum.JelliumDesktop.svg \
+cp /src/resources/linux/io.github.cozyreplay.CozyfinDesktop.svg \
    "$APPDIR/usr/share/icons/hicolor/scalable/apps/"
-cp /src/resources/linux/net.nullsum.JelliumDesktop.metainfo.xml \
+cp /src/resources/linux/io.github.cozyreplay.CozyfinDesktop.metainfo.xml \
    "$APPDIR/usr/share/metainfo/"
 
 # Strip non-runtime cruft to reduce size
@@ -164,13 +164,13 @@ find "$APPDIR/usr/lib" "$APPDIR/usr/bin" -type f \( -name '*.so*' -o -executable
 done
 
 # AppDir root files (per AppImage spec)
-cp "$APPDIR/usr/share/applications/net.nullsum.JelliumDesktop.desktop" "$APPDIR/"
-cp "$APPDIR/usr/share/icons/hicolor/scalable/apps/net.nullsum.JelliumDesktop.svg" "$APPDIR/"
-ln -sf net.nullsum.JelliumDesktop.svg "$APPDIR/.DirIcon"
+cp "$APPDIR/usr/share/applications/io.github.cozyreplay.CozyfinDesktop.desktop" "$APPDIR/"
+cp "$APPDIR/usr/share/icons/hicolor/scalable/apps/io.github.cozyreplay.CozyfinDesktop.svg" "$APPDIR/"
+ln -sf io.github.cozyreplay.CozyfinDesktop.svg "$APPDIR/.DirIcon"
 cp /src/dev/linux/appimage/AppRun "$APPDIR/AppRun"
 chmod +x "$APPDIR/AppRun"
 
 # Package
 ARCH="$ARCH" /opt/tools/appimagetool/AppRun --no-appstream \
     --runtime-file "/opt/tools/runtime-${ARCH}" \
-    "$APPDIR" "/host-output/JelliumDesktop-${VERSION}-${ARCH}.AppImage"
+    "$APPDIR" "/host-output/CozyfinDesktop-${VERSION}-${ARCH}.AppImage"

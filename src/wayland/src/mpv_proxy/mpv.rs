@@ -203,7 +203,7 @@ fn run_mpv_state(
     bridge: OwnedFd,
 ) -> Result<(), MpvWorkerError> {
     let state = State::builder(Baseline::ALL_OF_THEM)
-        .with_log_prefix("jfn-mpv")
+        .with_log_prefix("cozyfin-mpv")
         .with_server_fd(&Rc::new(bridge))
         .build()
         .map_err(|e| MpvWorkerError::Build(render(e)))?;

@@ -15,7 +15,7 @@ use objc2_core_foundation::{
 };
 use parking_lot::Mutex;
 
-use jfn_platform_abi::{DetachError, PlatformError};
+use cozyfin_platform_abi::{DetachError, PlatformError};
 
 use crate::init::CallbackFailures;
 
@@ -92,10 +92,13 @@ impl Pump {
 
     fn drain(&self, trigger: &str) {
         if self.is_shut_down() {
-            if jfn_logging::log_enabled(jfn_logging::Category::Cef, jfn_logging::Level::Debug) {
-                jfn_logging::log(
-                    jfn_logging::Category::Cef,
-                    jfn_logging::Level::Debug,
+            if cozyfin_logging::log_enabled(
+                cozyfin_logging::Category::Cef,
+                cozyfin_logging::Level::Debug,
+            ) {
+                cozyfin_logging::log(
+                    cozyfin_logging::Category::Cef,
+                    cozyfin_logging::Level::Debug,
                     &format!("[PUMP] drain({trigger}) skipped (shutdown)"),
                 );
             }
@@ -152,9 +155,9 @@ impl MessagePump {
     }
 
     pub(crate) fn install(&self) -> Result<(), PlatformError> {
-        jfn_logging::log(
-            jfn_logging::Category::Cef,
-            jfn_logging::Level::Info,
+        cozyfin_logging::log(
+            cozyfin_logging::Category::Cef,
+            cozyfin_logging::Level::Info,
             "[PUMP] init: installing CFRunLoopSource + CFRunLoopTimer",
         );
 
@@ -213,10 +216,13 @@ impl MessagePump {
     pub(crate) fn schedule(&self, delay_ms: i64) {
         let pump = &self.0;
         if pump.is_shut_down() {
-            if jfn_logging::log_enabled(jfn_logging::Category::Cef, jfn_logging::Level::Debug) {
-                jfn_logging::log(
-                    jfn_logging::Category::Cef,
-                    jfn_logging::Level::Debug,
+            if cozyfin_logging::log_enabled(
+                cozyfin_logging::Category::Cef,
+                cozyfin_logging::Level::Debug,
+            ) {
+                cozyfin_logging::log(
+                    cozyfin_logging::Category::Cef,
+                    cozyfin_logging::Level::Debug,
                     &format!("[PUMP] on_schedule({delay_ms}) SKIP(shutdown)"),
                 );
             }
@@ -237,9 +243,9 @@ impl MessagePump {
 
     pub(crate) fn shut_down(&self) {
         let counts = &self.0.counts;
-        jfn_logging::log(
-            jfn_logging::Category::Cef,
-            jfn_logging::Level::Info,
+        cozyfin_logging::log(
+            cozyfin_logging::Category::Cef,
+            cozyfin_logging::Level::Info,
             &format!(
                 "[PUMP] shutdown: sched_imm={} sched_delayed={} source_fired={} timer_fired={} dmlw_calls={}",
                 counts.scheduled_now.load(Ordering::Relaxed),

@@ -1,8 +1,8 @@
 //! CEF cursor shape → freedesktop cursor icon, shared by the Wayland and X11
 //! pointer paths.
 
+use cozyfin_platform_abi::cursor::CursorShape;
 use cursor_icon::CursorIcon;
-use jfn_platform_abi::cursor::CursorShape;
 
 /// The named cursor a fixed CEF shape maps to; unmapped shapes fall back to
 /// the default arrow.

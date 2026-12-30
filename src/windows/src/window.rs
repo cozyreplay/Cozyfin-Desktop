@@ -1,7 +1,7 @@
 //! Sampling the host window: the extent, placement and mode Win32 reports
 //! for it, and the [`WindowSource`] that reads the latest sample.
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     AppCreatedWindow, BootGeometry, PhysicalSize, WindowExtent, WindowPlacement, WindowPos,
     WindowSource, WindowState, WindowStateError,
 };
@@ -56,7 +56,7 @@ pub(crate) fn sample(hwnd: HWND) -> Result<Option<Sample>, WindowStateError> {
         maximized: !fullscreen && unsafe { IsZoomed(hwnd) }.as_bool(),
         fullscreen,
         web_top: 0,
-        basis: jfn_platform_abi::WindowBasis::FIXED,
+        basis: cozyfin_platform_abi::WindowBasis::FIXED,
     };
     Ok(Some(Sample { state, placement }))
 }

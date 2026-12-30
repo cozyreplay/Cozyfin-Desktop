@@ -16,7 +16,7 @@ use wayland_client::globals::registry_queue_init;
 use wayland_client::protocol::wl_output;
 use wayland_client::{Connection, QueueHandle};
 
-use jfn_platform_abi::WindowPos;
+use cozyfin_platform_abi::WindowPos;
 
 use crate::scale::Scale120;
 

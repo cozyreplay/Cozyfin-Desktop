@@ -3,12 +3,12 @@ pub(crate) mod service;
 
 use std::sync::Arc;
 
-use jfn_platform_abi::PlatformError;
-use jfn_playback::CoordinatorHandle;
+use cozyfin_platform_abi::PlatformError;
+use cozyfin_playback::CoordinatorHandle;
 
 use crate::dbus::{Dbus, DbusError};
 
-const BASE_SERVICE_NAME: &str = "org.mpris.MediaPlayer2.JelliumDesktop";
+const BASE_SERVICE_NAME: &str = "org.mpris.MediaPlayer2.CozyfinDesktop";
 
 pub struct MprisSink {
     playback: CoordinatorHandle,
@@ -22,8 +22,8 @@ impl MprisSink {
     }
 }
 
-impl jfn_platform_abi::MediaSink for MprisSink {
-    fn start(&self, instance: &jfn_platform_abi::Instance) -> Result<(), PlatformError> {
+impl cozyfin_platform_abi::MediaSink for MprisSink {
+    fn start(&self, instance: &cozyfin_platform_abi::Instance) -> Result<(), PlatformError> {
         self.dbus
             .mpris(service::Work::Start {
                 service_name: format!("{BASE_SERVICE_NAME}.instance_{}", instance.id()),

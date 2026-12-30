@@ -53,7 +53,7 @@ impl EventLoop {
             let handle = Arc::clone(&handle);
             let stop = Arc::clone(&stop);
             thread::Builder::new()
-                .name("jfn-mpv-events".into())
+                .name("cozyfin-mpv-events".into())
                 .spawn(move || drain(&handle, &stop, &tx))?
         };
         Ok((

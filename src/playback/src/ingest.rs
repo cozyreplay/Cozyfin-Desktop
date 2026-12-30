@@ -10,8 +10,8 @@
 //! ingest calls observe the same change-suppression behavior.
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 
-use jfn_mpv::{Event, ObserveId, PropertyValue};
-use jfn_platform_abi::{
+use cozyfin_mpv::{Event, ObserveId, PropertyValue};
+use cozyfin_platform_abi::{
     ExtentError, LogicalSize, PhysicalSize, Scale, WindowExtent, WindowStateError,
 };
 
@@ -47,7 +47,7 @@ pub enum IngestError {
     #[error("window scale: {0}")]
     Scale(#[from] WindowStateError),
     #[error("mpv refused a request: {0}")]
-    Refused(#[from] jfn_mpv::Error),
+    Refused(#[from] cozyfin_mpv::Error),
     #[error("mpv reported a malformed {0}")]
     Malformed(&'static str),
     #[error("mpv ended a file for the unknown reason {0}")]
@@ -57,7 +57,7 @@ pub enum IngestError {
 }
 
 /// Caller-provided platform hooks. Implementations stay outside this crate so
-/// jfn-playback doesn't grow a platform dep.
+/// cozyfin-playback doesn't grow a platform dep.
 pub trait IngestCtx {
     /// The display scale the platform reports.
     fn scale(&self) -> Result<Scale, WindowStateError>;
@@ -167,15 +167,15 @@ pub fn ingest<C: IngestCtx>(
         Event::GetPropertyReply { error, .. }
         | Event::SetPropertyReply { error, .. }
         | Event::CommandReply { error, .. } => {
-            jfn_mpv::check(*error)?;
+            cozyfin_mpv::check(*error)?;
             Vec::new()
         }
         _ => Vec::new(),
     })
 }
 
-fn end_file_input(reason: &jfn_mpv::EndFileReason) -> Result<Input, IngestError> {
-    use jfn_mpv::EndFileReason as R;
+fn end_file_input(reason: &cozyfin_mpv::EndFileReason) -> Result<Input, IngestError> {
+    use cozyfin_mpv::EndFileReason as R;
     Ok(match reason {
         R::Eof | R::Redirect => Input::EndFile {
             reason: EndReason::Eof,
@@ -277,8 +277,8 @@ fn digest_osd_dims<C: IngestCtx>(
         _ => return Err(IngestError::Malformed(PROPERTY)),
     };
     let (Some(w), Some(h)) = (
-        node.get("w").and_then(jfn_mpv::Node::as_int),
-        node.get("h").and_then(jfn_mpv::Node::as_int),
+        node.get("w").and_then(cozyfin_mpv::Node::as_int),
+        node.get("h").and_then(cozyfin_mpv::Node::as_int),
     ) else {
         return Err(IngestError::Malformed(PROPERTY));
     };
@@ -320,8 +320,8 @@ fn digest_cache_state(value: &PropertyValue) -> Result<Vec<IngestOut>, IngestErr
     let mut ranges = Vec::with_capacity(arr.len().min(MAX_BUFFERED_RANGES));
     for range in arr.iter().take(MAX_BUFFERED_RANGES) {
         let (Some(start), Some(end)) = (
-            range.get("start").and_then(jfn_mpv::Node::as_double),
-            range.get("end").and_then(jfn_mpv::Node::as_double),
+            range.get("start").and_then(cozyfin_mpv::Node::as_double),
+            range.get("end").and_then(cozyfin_mpv::Node::as_double),
         ) else {
             return Err(IngestError::Malformed(PROPERTY));
         };
@@ -352,8 +352,8 @@ const fn as_double(property: &'static str, v: &PropertyValue) -> Result<Option<f
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jfn_mpv::Node;
-    use jfn_platform_abi::{COVERED_SCALES, Unrepresentable};
+    use cozyfin_mpv::Node;
+    use cozyfin_platform_abi::{COVERED_SCALES, Unrepresentable};
 
     struct TestCtx {
         scale: Scale,
@@ -688,7 +688,7 @@ mod tests {
     fn end_file_maps_reason() {
         let state = IngestState::new();
         let out = ingest_ok(
-            &Event::EndFile(jfn_mpv::EndFileReason::Eof),
+            &Event::EndFile(cozyfin_mpv::EndFileReason::Eof),
             &state,
             &ctx(Scale::ONE),
         );

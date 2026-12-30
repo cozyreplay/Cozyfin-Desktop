@@ -3,10 +3,10 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use jfn_input::TouchPhase;
-use jfn_input::buttons::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
-use jfn_platform_abi::Generation;
-use jfn_platform_abi::event_flags::{
+use cozyfin_input::TouchPhase;
+use cozyfin_input::buttons::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
+use cozyfin_platform_abi::Generation;
+use cozyfin_platform_abi::event_flags::{
     EVENTFLAG_LEFT_MOUSE_BUTTON, EVENTFLAG_MIDDLE_MOUSE_BUTTON, EVENTFLAG_RIGHT_MOUSE_BUTTON,
 };
 use smithay_client_toolkit::seat::keyboard::KeyEvent;
@@ -40,12 +40,19 @@ impl SurfacePoint {
         }
     }
 
-    pub(crate) fn window_point(&self, root: &WlSurface) -> Option<jfn_platform_abi::WindowPoint> {
-        (&self.surface == root).then(|| jfn_platform_abi::WindowPoint::from_window(self.x, self.y))
+    pub(crate) fn window_point(
+        &self,
+        root: &WlSurface,
+    ) -> Option<cozyfin_platform_abi::WindowPoint> {
+        (&self.surface == root)
+            .then(|| cozyfin_platform_abi::WindowPoint::from_window(self.x, self.y))
     }
 
-    pub(crate) fn menu_point(&self, popup: &WlSurface) -> Option<jfn_linux_util::menu::MenuPoint> {
-        (&self.surface == popup).then(|| jfn_linux_util::menu::MenuPoint::Logical {
+    pub(crate) fn menu_point(
+        &self,
+        popup: &WlSurface,
+    ) -> Option<cozyfin_linux_util::menu::MenuPoint> {
+        (&self.surface == popup).then(|| cozyfin_linux_util::menu::MenuPoint::Logical {
             x: self.x.floor() as i32,
             y: self.y.floor() as i32,
         })
@@ -54,7 +61,7 @@ impl SurfacePoint {
 
 pub trait InputTarget: Send + Sync {
     fn registered(&self, _surface: &WlSurface) {}
-    fn configured(&self, _size: jfn_platform_abi::LogicalSize) {}
+    fn configured(&self, _size: cozyfin_platform_abi::LogicalSize) {}
     fn dismissed(&self) {}
     fn motion(&self, _at: &SurfacePoint, _modifiers: u32) {}
     fn leave(&self, _at: &SurfacePoint, _modifiers: u32) {}

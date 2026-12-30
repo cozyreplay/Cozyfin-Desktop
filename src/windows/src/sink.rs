@@ -1,5 +1,5 @@
 //! Windows `SystemMediaTransportControls` (SMTC) sink. The shared
-//! [`jfn_playback::sink_core`] harness owns the event queue and consumer
+//! [`cozyfin_playback::sink_core`] harness owns the event queue and consumer
 //! thread (MTA-initialised); this module supplies a [`WindowsSink`] whose
 //! `deliver` drives SMTC. `ButtonPressed` / `PlaybackPositionChangeRequested`
 //! callbacks dispatch via [`sink_core::execute`] / [`sink_core::seek_to_ms`].
@@ -9,11 +9,11 @@
 
 use std::time::Instant;
 
-use jfn_platform_abi::PlatformError;
-use jfn_playback::sink_core::{
+use cozyfin_platform_abi::PlatformError;
+use cozyfin_playback::sink_core::{
     self, MediaCommand, Phase, PositionThrottle, QueuedSink, RunningSink, map_kind_to_phase,
 };
-use jfn_playback::{
+use cozyfin_playback::{
     CoordinatorHandle, MediaMetadata, MediaType as PbMediaType, PlaybackEvent, PlaybackEventKind,
 };
 use windows::Foundation::TimeSpan;

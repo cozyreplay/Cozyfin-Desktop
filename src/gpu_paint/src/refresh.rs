@@ -119,6 +119,12 @@ impl DisplayRefresh {
         self.reported.lock().map(|held| held.rate.period())
     }
 
+    /// The rate last taken; `None` while no source has reported one.
+    #[must_use]
+    pub fn rate(&self) -> Option<RefreshRate> {
+        self.reported.lock().map(|held| held.rate)
+    }
+
     /// Calls `on_change` after every report that changed the interval.
     pub fn subscribe(&self, on_change: impl Fn() + Send + Sync + 'static) -> Subscription {
         self.subscribers.subscribe(on_change)

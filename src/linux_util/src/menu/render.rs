@@ -3,7 +3,7 @@ use iced_graphics::text::cosmic_text::{
 };
 use tiny_skia::{Color as SkColor, FillRule, Paint, PathBuilder, Pixmap, Rect, Transform};
 
-use jfn_platform_abi::{MenuItem, Scale, Unrepresentable};
+use cozyfin_platform_abi::{MenuItem, Scale, Unrepresentable};
 
 // Logical (unscaled) metrics; multiplied by the display scale at layout time.
 const FONT_PX: f32 = 13.0;

@@ -9,7 +9,7 @@
 use std::num::NonZeroU64;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use jfn_platform_abi::{ExtentError, PhysicalSize, Scale, WindowExtent};
+use cozyfin_platform_abi::{ExtentError, PhysicalSize, Scale, WindowExtent};
 use x11rb::connection::Connection;
 use x11rb::errors::{ConnectError, ReplyError};
 use x11rb::resource_manager::new_from_resource_manager;
@@ -163,7 +163,7 @@ fn quantize_dpi_steps(dpi: f64) -> Option<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jfn_platform_abi::{COVERED_SCALES, LogicalPoint, LogicalSize, PhysicalPoint};
+    use cozyfin_platform_abi::{COVERED_SCALES, LogicalPoint, LogicalSize, PhysicalPoint};
 
     fn scale(value: f64) -> Option<Scale> {
         Scale::from_f64(value)
@@ -252,7 +252,7 @@ mod tests {
             extent(physical, Scale::ONE),
             Err(ExtentError::BelowTwoPixels {
                 physical,
-                logical: jfn_platform_abi::LogicalSize { w: 0, h: 720 },
+                logical: cozyfin_platform_abi::LogicalSize { w: 0, h: 720 },
             })
         );
     }

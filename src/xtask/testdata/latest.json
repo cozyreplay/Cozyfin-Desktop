@@ -1,0 +1,30 @@
+{
+  "files": {
+    "linux-aarch64": {
+      "name": "CozyfinDesktop-1.2.3-aarch64.AppImage",
+      "sha256": "3515a2650f41bd9d92452612f93c911e6b6302bc895e6a0acbe23a751898d3ae",
+      "size": 13
+    },
+    "linux-x86_64": {
+      "name": "CozyfinDesktop-1.2.3-x86_64.AppImage",
+      "sha256": "300d051341afc8275b156035dc0452a085941feaaa476b400a30f3d227f60728",
+      "size": 12
+    },
+    "macos-aarch64": {
+      "name": "CozyfinDesktop-1.2.3-macos-arm64.zip",
+      "sha256": "071f0bf8fc0bbf7e51059fa749cd503ab5d4105d292af6cd023701f0694cd6d6",
+      "size": 13
+    },
+    "windows-aarch64": {
+      "name": "CozyfinDesktop-1.2.3-windows-arm64.zip",
+      "sha256": "078c0009e2e983cb463d9db59cd6149076aff1074289adc85b383b2cfa14fc0f",
+      "size": 15
+    },
+    "windows-x86_64": {
+      "name": "CozyfinDesktop-1.2.3-windows-x64.zip",
+      "sha256": "3b0b7ef0f0da7f363a665afeb89bd652f574deab84d0655576f44fe8f74836cd",
+      "size": 14
+    }
+  },
+  "version": "1.2.3"
+}

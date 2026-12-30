@@ -1,11 +1,11 @@
-//! `Platform` trait + the process owner `jfn_app_main` holds.
+//! `Platform` trait + the process owner `cozyfin_app_main` holds.
 //!
-//! Each backend crate (`jfn-wayland`, `jfn-x11`, `jfn-macos`, `jfn-windows`)
+//! Each backend crate (`cozyfin-wayland`, `cozyfin-x11`, `cozyfin-macos`, `cozyfin-windows`)
 //! returns a concrete type implementing this trait via its
 //! `make_*_platform()` factory. The binary hands the chosen backend to
 //! [`PreparedPlatform::claim`].
 //!
-//! `JfnRect` stays `#[repr(C)]` because CEF's `OnAcceleratedPaint` accel-paint
+//! `CozyfinRect` stays `#[repr(C)]` because CEF's `OnAcceleratedPaint` accel-paint
 //! info hands it across the C ABI surface; the popup request and other
 //! payloads are plain Rust.
 
@@ -38,6 +38,8 @@ pub mod window_owner;
 pub mod window_source;
 
 pub use cef_host::CefHost;
+pub use cozyfin_gpu_paint::DamageRect as CozyfinRect;
+pub use cozyfin_gpu_paint::WindowTarget;
 pub use geometry::{
     BootGeometry, COVERED_SCALES, ExtentError, LogicalPoint, LogicalSize, MpvPlacement, MpvScreen,
     Overlay, PhysicalPoint, PhysicalSize, PlacedGeometry, PointsToPixelsError, Scale, ScreenName,
@@ -45,8 +47,6 @@ pub use geometry::{
     WindowGeometry, WindowPlacement, WindowPoint, WindowPos, points_to_pixels, web_top,
 };
 pub use instance::{Instance, InstanceId};
-pub use jfn_gpu_paint::DamageRect as JfnRect;
-pub use jfn_gpu_paint::WindowTarget;
 pub use media_sink::MediaSink;
 pub use menu::{
     Generation, MenuClose, MenuDelivery, MenuHandle, MenuHideError, MenuHost, MenuItem, MenuItemId,
@@ -467,7 +467,7 @@ pub trait Platform: Send + Sync {
         &'a self,
         access: &'a LifecycleAccess,
         rt: &'a tokio::runtime::Handle,
-        gpu: std::sync::Arc<jfn_gpu_paint::Surfaces>,
+        gpu: std::sync::Arc<cozyfin_gpu_paint::Surfaces>,
         mpv: *mut c_void,
     ) -> LocalBoxFuture<'a, Result<(), PlatformInitError>>;
     fn cleanup<'a>(
@@ -614,7 +614,7 @@ pub trait Platform: Send + Sync {
     fn follow_theme_color(
         &self,
         rt: &tokio::runtime::Handle,
-        theme_color: tokio::sync::watch::Receiver<jfn_color::Rgb>,
+        theme_color: tokio::sync::watch::Receiver<cozyfin_color::Rgb>,
     ) -> Result<(), PlatformError>;
 
     /// Whether the window-decorations setting (client-side vs server-side
@@ -630,8 +630,8 @@ pub trait Platform: Send + Sync {
 
     fn shared_texture_supported(&self) -> bool;
 
-    /// True where `CefInitialize` depends on neither platform init nor a run
-    /// loop the boot wait owns, so CEF's process bring-up may run while mpv's
+    /// True where `CefInitialize`, run once platform init has ended, needs no
+    /// run loop the boot wait owns, so CEF's process bring-up may run while mpv's
     /// core thread creates the VO.
     fn cef_init_precedes_mpv_window(&self) -> bool;
     /// Revises [`Platform::shared_texture_supported`] to `false` where the
@@ -743,7 +743,7 @@ pub const TITLEBAR_LOGICAL_HEIGHT: c_int = 32;
 /// Ordinary platform references cannot initialize or destroy the backend.
 ///
 /// ```compile_fail
-/// let access = jfn_platform_abi::LifecycleAccess { _private: () };
+/// let access = cozyfin_platform_abi::LifecycleAccess { _private: () };
 /// ```
 pub struct LifecycleAccess {
     _private: (),
@@ -841,7 +841,7 @@ impl PlatformLease {
     /// Native access cannot outlive the lease that keeps its backend alive.
     ///
     /// ```compile_fail
-    /// fn escape(lease: &jfn_platform_abi::PlatformLease) -> &'static dyn jfn_platform_abi::Platform {
+    /// fn escape(lease: &cozyfin_platform_abi::PlatformLease) -> &'static dyn cozyfin_platform_abi::Platform {
     ///     lease.platform()
     /// }
     /// ```
@@ -935,7 +935,7 @@ impl PreparedPlatform {
         self,
         live: &LivePlatform,
         rt: &tokio::runtime::Handle,
-        gpu: std::sync::Arc<jfn_gpu_paint::Surfaces>,
+        gpu: std::sync::Arc<cozyfin_gpu_paint::Surfaces>,
         mpv: *mut c_void,
         on_failure: Box<dyn Fn(PlatformError) + Send + Sync>,
     ) -> Result<PlatformRuntime, (PlatformInitError, Self)> {
@@ -1017,7 +1017,7 @@ impl PlatformRuntime {
         &self.live
     }
     /// ```compile_fail
-    /// fn twice(runtime: jfn_platform_abi::PlatformRuntime) {
+    /// fn twice(runtime: cozyfin_platform_abi::PlatformRuntime) {
     ///     let _ = runtime.cleanup(async { Ok::<(), std::convert::Infallible>(()) });
     ///     let _ = runtime.cleanup(async { Ok::<(), std::convert::Infallible>(()) });
     /// }

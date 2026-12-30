@@ -2,7 +2,7 @@
 //!
 //! These are internal Rust types.
 
-use jfn_mpv::api::TrackSelection;
+use cozyfin_mpv::api::TrackSelection;
 
 #[repr(u8)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Default)]

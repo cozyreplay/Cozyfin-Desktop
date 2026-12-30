@@ -32,7 +32,7 @@ impl ProxySocket {
         // Created exclusively and mode 0700, so nothing that already exists in
         // `runtime` is ever reused, replaced or removed.
         let dir = tempfile::Builder::new()
-            .prefix("jellium-desktop-mpv-")
+            .prefix("cozyfin-desktop-mpv-")
             .tempdir_in(runtime)?;
         let listener = UnixListener::bind(dir.path().join(SOCKET_NAME))?;
         listener.set_nonblocking(true)?;

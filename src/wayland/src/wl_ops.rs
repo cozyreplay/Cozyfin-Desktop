@@ -3,7 +3,7 @@
 //! Entry points run under the runtime's `WlState` mutex, and each wakes the
 //! root thread before it returns, which flushes the connection.
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     Ack, AllocError, Content, Overlay, PaintFrame, PlatformError, Presented, Unrepresentable,
     Visibility, VisibilityCommit,
 };
@@ -40,8 +40,8 @@ unsafe fn surface_mut<'a>(p: *mut PlatformSurface) -> &'a mut PlatformSurface {
 
 pub fn alloc_surface(
     rt: &'static WlRuntime,
-    overlay: jfn_platform_abi::Overlay,
-) -> Result<*mut PlatformSurface, jfn_platform_abi::AllocError> {
+    overlay: cozyfin_platform_abi::Overlay,
+) -> Result<*mut PlatformSurface, cozyfin_platform_abi::AllocError> {
     let mut st = core(rt).ok_or(AllocError::Uninitialized)?;
     let placement = rt
         .window()
@@ -77,8 +77,8 @@ pub fn alloc_surface(
         crate::scene::SceneEvent::LayerAdded(crate::scene::LayerId(ptr as usize)),
     );
     match overlay {
-        jfn_platform_abi::Overlay::Web => st.stack.insert(0, ptr),
-        jfn_platform_abi::Overlay::Shell => st.stack.push(ptr),
+        cozyfin_platform_abi::Overlay::Web => st.stack.insert(0, ptr),
+        cozyfin_platform_abi::Overlay::Shell => st.stack.push(ptr),
     }
     let order = st
         .stack
@@ -94,7 +94,7 @@ pub fn alloc_surface(
 pub fn free_surface(
     rt: &'static WlRuntime,
     ptr: *mut PlatformSurface,
-) -> Result<(), jfn_platform_abi::DetachError> {
+) -> Result<(), cozyfin_platform_abi::DetachError> {
     if ptr.is_null() {
         return Ok(());
     }
@@ -227,7 +227,7 @@ fn place_all(
 pub fn window_target(
     rt: &'static WlRuntime,
     ptr: *mut PlatformSurface,
-) -> Option<jfn_gpu_paint::WindowTarget> {
+) -> Option<cozyfin_gpu_paint::WindowTarget> {
     if ptr.is_null() {
         return None;
     }

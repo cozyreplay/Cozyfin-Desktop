@@ -3,7 +3,7 @@
 //! A pure function of the shell overlay's state and the pointer position:
 //! no display server, no GPU, no CEF process.
 
-use jfn_platform_abi::{LogicalSize, WebPoint, WindowPoint};
+use cozyfin_platform_abi::{LogicalSize, WebPoint, WindowPoint};
 use std::ffi::c_int;
 
 /// Resize-grip thickness on an edge, logical pixels.
@@ -114,7 +114,7 @@ pub const fn web_focus(window_focused: bool, modal_open: bool) -> bool {
 // Command, or Ctrl without Alt, is a shortcut; Ctrl with Alt is AltGr and types
 #[must_use]
 pub fn is_text(ch: char, modifiers: u32, is_system_key: bool) -> bool {
-    use jfn_platform_abi::event_flags as ef;
+    use cozyfin_platform_abi::event_flags as ef;
     let held = |flag: u32| modifiers & flag != 0;
     !ch.is_control()
         && !is_system_key
@@ -176,7 +176,7 @@ pub fn from_web_point(p: WebPoint, web_top: c_int) -> WindowPoint {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jfn_platform_abi::event_flags::{
+    use cozyfin_platform_abi::event_flags::{
         EVENTFLAG_ALT_DOWN, EVENTFLAG_COMMAND_DOWN, EVENTFLAG_CONTROL_DOWN, EVENTFLAG_SHIFT_DOWN,
     };
 

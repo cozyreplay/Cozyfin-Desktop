@@ -16,12 +16,12 @@ mod layer;
 use std::ffi::c_int;
 use std::sync::Arc;
 
-use jfn_gpu_paint::{FrameSize, Pixels, PresentFailed, WindowTarget};
-use jfn_platform_abi::{
+use cozyfin_gpu_paint::{FrameSize, Pixels, PresentFailed, WindowTarget};
+use cozyfin_platform_abi::{
     Ack, Content, DetachError, PaintFrame, PlatformError, Presented, SurfaceHandle, SurfaceSize,
     Unrepresentable, Visibility, VisibilityCommit, WindowStateError,
 };
-use jfn_playback::Shutdown;
+use cozyfin_playback::Shutdown;
 use parking_lot::Mutex;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::DirectComposition::IDCompositionVisual;
@@ -56,7 +56,7 @@ impl Entry {
     fn create(
         devices: &Devices,
         id: SurfaceId,
-        overlay: jfn_platform_abi::Overlay,
+        overlay: cozyfin_platform_abi::Overlay,
     ) -> windows_core::Result<Entry> {
         let content = devices.new_visual()?;
         let popup = devices.new_visual()?;
@@ -64,7 +64,7 @@ impl Entry {
             content.AddVisual(&popup, true, None::<&IDCompositionVisual>)?;
             devices.root().AddVisual(
                 &content,
-                overlay != jfn_platform_abi::Overlay::Shell,
+                overlay != cozyfin_platform_abi::Overlay::Shell,
                 None::<&IDCompositionVisual>,
             )?;
         }
@@ -150,9 +150,9 @@ impl Renderer {
     pub(crate) fn init(
         &self,
         hwnd: HWND,
-        gpu: Arc<jfn_gpu_paint::Surfaces>,
-    ) -> Result<(), jfn_platform_abi::PlatformInitError> {
-        use jfn_platform_abi::PlatformInitError as Error;
+        gpu: Arc<cozyfin_gpu_paint::Surfaces>,
+    ) -> Result<(), cozyfin_platform_abi::PlatformInitError> {
+        use cozyfin_platform_abi::PlatformInitError as Error;
         let mut st = self.0.lock();
         if st.devices.is_some() {
             return Err(Error::backend(
@@ -185,19 +185,19 @@ impl Renderer {
 
     pub(crate) fn alloc(
         &self,
-        overlay: jfn_platform_abi::Overlay,
-    ) -> Result<SurfaceHandle, jfn_platform_abi::AllocError> {
+        overlay: cozyfin_platform_abi::Overlay,
+    ) -> Result<SurfaceHandle, cozyfin_platform_abi::AllocError> {
         let mut st = self.0.lock();
         let id = SurfaceId(st.next_id);
         let devices = st
             .devices
             .as_ref()
-            .ok_or(jfn_platform_abi::AllocError::Uninitialized)?;
-        let entry =
-            Entry::create(devices, id, overlay).map_err(jfn_platform_abi::AllocError::backend)?;
+            .ok_or(cozyfin_platform_abi::AllocError::Uninitialized)?;
+        let entry = Entry::create(devices, id, overlay)
+            .map_err(cozyfin_platform_abi::AllocError::backend)?;
         devices
             .commit()
-            .map_err(jfn_platform_abi::AllocError::backend)?;
+            .map_err(cozyfin_platform_abi::AllocError::backend)?;
         st.next_id += 1;
         st.surfaces.push(entry);
         drop(st);
@@ -298,7 +298,7 @@ impl Renderer {
     pub(crate) fn popup_show(
         &self,
         h: SurfaceHandle,
-        scale: Result<jfn_platform_abi::Scale, WindowStateError>,
+        scale: Result<cozyfin_platform_abi::Scale, WindowStateError>,
         x: c_int,
         y: c_int,
     ) {

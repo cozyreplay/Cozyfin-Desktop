@@ -4,8 +4,8 @@
 use std::num::NonZeroU64;
 
 #[cfg(target_os = "windows")]
-use jfn_platform_abi::WindowPos;
-use jfn_platform_abi::{
+use cozyfin_platform_abi::WindowPos;
+use cozyfin_platform_abi::{
     ExtentError, LogicalPoint, PhysicalPoint, PhysicalSize, Scale, WindowExtent, WindowStateError,
 };
 
@@ -58,7 +58,7 @@ pub enum ClientExtentError {
     Extent(#[from] ExtentError),
 }
 
-impl From<ClientExtentError> for jfn_platform_abi::WindowStateError {
+impl From<ClientExtentError> for cozyfin_platform_abi::WindowStateError {
     fn from(e: ClientExtentError) -> Self {
         match e {
             ClientExtentError::ZeroDpi => Self::ZeroDpi,
@@ -85,7 +85,7 @@ pub fn view_point(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jfn_platform_abi::COVERED_SCALES;
+    use cozyfin_platform_abi::COVERED_SCALES;
 
     /// The DPI Windows reports for each scale in the covered set — the
     /// display-scaling percentages 50, 75, 100, 125, 150 and 200 of 96.
@@ -150,7 +150,7 @@ mod tests {
             extent(physical, 96),
             Err(ClientExtentError::Extent(ExtentError::BelowTwoPixels {
                 physical,
-                logical: jfn_platform_abi::LogicalSize { w: 0, h: 720 },
+                logical: cozyfin_platform_abi::LogicalSize { w: 0, h: 720 },
             }))
         );
     }

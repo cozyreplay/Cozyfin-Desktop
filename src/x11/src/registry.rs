@@ -28,8 +28,8 @@ use x11rb::protocol::xproto::{
 };
 use x11rb::rust_connection::RustConnection;
 
-use jfn_color::Rgb;
-use jfn_platform_abi::{Overlay, SurfaceHandle, Visibility};
+use cozyfin_color::Rgb;
+use cozyfin_platform_abi::{Overlay, SurfaceHandle, Visibility};
 
 use crate::overlay_actor::OverlayActor;
 use crate::x11_state::PaintServices;

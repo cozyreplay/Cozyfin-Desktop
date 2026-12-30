@@ -1,9 +1,9 @@
 //! The macOS scale rule: the `backingScaleFactor` `AppKit` reports, turned into
 //! an exact [`Scale`].
 
-use jfn_platform_abi::Scale;
+use cozyfin_platform_abi::Scale;
 #[cfg(target_os = "macos")]
-use jfn_platform_abi::{WindowPos, WindowStateError};
+use cozyfin_platform_abi::{WindowPos, WindowStateError};
 
 /// The exact value of a `backingScaleFactor`. `None` for a non-positive one.
 #[must_use]
@@ -27,7 +27,7 @@ pub fn display_scale(at: Option<WindowPos>) -> Result<Scale, WindowStateError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jfn_platform_abi::COVERED_SCALES;
+    use cozyfin_platform_abi::COVERED_SCALES;
 
     #[test]
     fn every_covered_scale_is_an_exact_backing_factor() {

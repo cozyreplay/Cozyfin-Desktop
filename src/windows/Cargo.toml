@@ -1,18 +1,18 @@
 [package]
-name = "jfn-windows"
+name = "cozyfin-windows"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_windows"
+name = "cozyfin_windows"
 crate-type = ["rlib"]
 
 [target.'cfg(target_os = "windows")'.dependencies]
-jfn-gpu-paint = { path = "../gpu_paint" }
-jfn-input = { path = "../input" }
-jfn-playback = { path = "../playback" }
+cozyfin-gpu-paint = { path = "../gpu_paint" }
+cozyfin-input = { path = "../input" }
+cozyfin-playback = { path = "../playback" }
 cef.workspace = true
 windows = { workspace = true, features = [
     "Foundation",
@@ -50,8 +50,8 @@ windows-sys = { workspace = true, features = [
 windows-core.workspace = true
 
 [dependencies]
-jfn-color = { path = "../color" }
-jfn-platform-abi = { path = "../platform_abi" }
+cozyfin-color = { path = "../color" }
+cozyfin-platform-abi = { path = "../platform_abi" }
 parking_lot.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }

@@ -16,10 +16,10 @@ use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use jfn_color::Rgb;
-use jfn_input::{PointerFocus, Router};
-use jfn_platform_abi::cursor::CursorShape;
-use jfn_platform_abi::{
+use cozyfin_color::Rgb;
+use cozyfin_input::{PointerFocus, Router};
+use cozyfin_platform_abi::cursor::CursorShape;
+use cozyfin_platform_abi::{
     BootGeometry, DetachError, HostReleaseError, MenuHandle, PlatformError, PlatformInitError,
     Scale, WindowExtent, WindowStateError,
 };
@@ -45,9 +45,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{PCWSTR, w};
 
-use jfn_playback::CoordinatorHandle;
-use jfn_playback::lifecycle::LifecycleEvent;
-use jfn_playback::sink_core::RunningSink;
+use cozyfin_playback::CoordinatorHandle;
+use cozyfin_playback::lifecycle::LifecycleEvent;
+use cozyfin_playback::sink_core::RunningSink;
 
 use crate::input::PointerError;
 use crate::menu::{MenuState, MenuTrackError, Pending};
@@ -56,9 +56,9 @@ use crate::render::Renderer;
 use crate::window::Sample;
 
 /// Wakes the window thread to drain [`Command`]s.
-const WM_JFN_COMMAND: u32 = WM_APP + 0x100;
+const WM_COZYFIN_COMMAND: u32 = WM_APP + 0x100;
 
-const CLASS_NAME: PCWSTR = w!("JelliumDesktopWindow");
+const CLASS_NAME: PCWSTR = w!("CozyfinDesktopWindow");
 
 const PROCESSED: LRESULT = LRESULT(0);
 const CREATION_REFUSED: LRESULT = LRESULT(0);
@@ -96,7 +96,7 @@ impl Live {
             .send(command)
             .map_err(|_| WindowCommandError::Ended)?;
         let hwnd = HWND(self.hwnd as *mut std::ffi::c_void);
-        unsafe { PostMessageW(Some(hwnd), WM_JFN_COMMAND, WPARAM(0), LPARAM(0)) }
+        unsafe { PostMessageW(Some(hwnd), WM_COZYFIN_COMMAND, WPARAM(0), LPARAM(0)) }
             .map_err(WindowCommandError::Wake)
     }
 }
@@ -204,7 +204,7 @@ impl HostWindow {
         let router = Arc::clone(&self.router);
         let playback = self.playback.clone();
         let thread = std::thread::Builder::new()
-            .name("jfn-window".into())
+            .name("cozyfin-window".into())
             .spawn(move || {
                 run_window_thread(&boot, router, playback, ready_tx, command_rx, state_tx)
             })
@@ -590,7 +590,7 @@ fn create_window(
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
             CLASS_NAME,
-            w!("Jellium Desktop"),
+            w!("Cozyfin Desktop"),
             WS_OVERLAPPEDWINDOW,
             rect.left,
             rect.top,
@@ -602,7 +602,7 @@ fn create_window(
             Some(std::ptr::from_ref(state).cast::<std::ffi::c_void>()),
         )
     }
-    .map_err(|e| PlatformInitError::backend("CreateWindowExW(Jellium Desktop)", e))
+    .map_err(|e| PlatformInitError::backend("CreateWindowExW(Cozyfin Desktop)", e))
 }
 
 /// The window thread: creates the window, reports the outcome on `ready`,
@@ -696,7 +696,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         return unsafe { DefWindowProcW(hwnd, msg, wp, lp) };
     };
     match msg {
-        WM_JFN_COMMAND => {
+        WM_COZYFIN_COMMAND => {
             if let Err(e) = state.drain(hwnd) {
                 state.fail(e);
             }

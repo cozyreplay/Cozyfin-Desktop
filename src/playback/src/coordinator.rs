@@ -13,8 +13,8 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::sync::watch;
 use tokio::task::{JoinError, JoinHandle};
 
-use jfn_mpv::api::TrackSelection;
-use jfn_platform_abi::{LivePlatform, PlatformError, WindowChanges};
+use cozyfin_mpv::api::TrackSelection;
+use cozyfin_platform_abi::{LivePlatform, PlatformError, WindowChanges};
 
 use crate::chrome::Chrome;
 use crate::ingest::IngestState;
@@ -34,6 +34,8 @@ pub enum Input {
         item_id: String,
         tracks: TrackSelection,
     },
+    /// The page asked mpv to stop.
+    StopRequested,
     PauseChanged(bool),
     EndFile {
         reason: EndReason,
@@ -66,7 +68,7 @@ pub enum Input {
 #[derive(Debug, thiserror::Error)]
 pub enum CoordinatorError {
     #[error("playback action: {0}")]
-    Action(#[source] jfn_mpv::Error),
+    Action(#[source] cozyfin_mpv::Error),
     #[error("playback worker: {0}")]
     Worker(#[source] JoinError),
     #[error("the playback delivery thread panicked")]
@@ -105,7 +107,7 @@ impl Shared {
 }
 
 type BuiltinEventSink = Arc<dyn Fn(&PlaybackEvent) + Send + Sync>;
-type BuiltinActionSink = Arc<dyn Fn(&PlaybackAction) -> jfn_mpv::Result<()> + Send + Sync>;
+type BuiltinActionSink = Arc<dyn Fn(&PlaybackAction) -> cozyfin_mpv::Result<()> + Send + Sync>;
 
 /// What one worker pass produced, on its way to the delivery thread.
 type Batch = (Vec<PlaybackEvent>, Vec<PlaybackAction>);
@@ -124,7 +126,7 @@ struct Sinks {
 }
 
 pub struct PlaybackCoordinator {
-    window_subscription: Option<jfn_platform_abi::WindowSubscription>,
+    window_subscription: Option<cozyfin_platform_abi::WindowSubscription>,
     shared: Arc<Shared>,
     /// Handed to the worker by `start`; `None` afterwards, which makes a
     /// second `start` a no-op.
@@ -356,7 +358,7 @@ impl PlaybackCoordinator {
 
     pub(crate) fn add_builtin_action_sink(
         &self,
-        sink: impl Fn(&PlaybackAction) -> jfn_mpv::Result<()> + Send + Sync + 'static,
+        sink: impl Fn(&PlaybackAction) -> cozyfin_mpv::Result<()> + Send + Sync + 'static,
     ) {
         self.shared
             .sinks
@@ -441,6 +443,7 @@ fn apply(sm: &mut PlaybackStateMachine, input: Input, out: &mut Vec<PlaybackEven
     let mut emitted = match input {
         Input::FileLoaded => sm.on_file_loaded(),
         Input::LoadStarting { item_id, tracks } => sm.on_load_starting(item_id, tracks),
+        Input::StopRequested => sm.on_stop_requested(),
         Input::PauseChanged(paused) => sm.on_pause_changed(paused),
         Input::EndFile {
             reason,
@@ -500,7 +503,7 @@ fn apply(sm: &mut PlaybackStateMachine, input: Input, out: &mut Vec<PlaybackEven
 mod tests {
     use super::*;
     use crate::types::{PlaybackPhase, PlayerPresence};
-    use jfn_mpv::api::AudioSelection;
+    use cozyfin_mpv::api::AudioSelection;
 
     fn action() -> PlaybackAction {
         PlaybackAction::ApplyTrackSelectionAndPlay(TrackSelection {
@@ -596,7 +599,7 @@ mod tests {
             shutdown,
             WindowChanges::new(),
         );
-        let refused = jfn_mpv::Error::new(jfn_mpv::sys::mpv_error::MPV_ERROR_COMMAND);
+        let refused = cozyfin_mpv::Error::new(cozyfin_mpv::sys::mpv_error::MPV_ERROR_COMMAND);
         coord.add_builtin_action_sink(move |_| Err(refused));
         let PlaybackAction::ApplyTrackSelectionAndPlay(tracks) = action() else {
             panic!("action() applies tracks");

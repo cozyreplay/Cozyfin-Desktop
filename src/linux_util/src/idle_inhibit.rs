@@ -4,7 +4,7 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use zbus::Connection;
 use zbus::OwnedFd as ZOwnedFd;
 
-use jfn_platform_abi::IdleInhibitLevel;
+use cozyfin_platform_abi::IdleInhibitLevel;
 
 #[derive(Debug, thiserror::Error)]
 pub enum IdleInhibitError {
@@ -42,7 +42,7 @@ pub async fn run(mut rx: UnboundedReceiver<IdleInhibitLevel>) -> Result<(), Idle
                 "/org/freedesktop/login1",
                 Some("org.freedesktop.login1.Manager"),
                 "Inhibit",
-                &(what, "Jellium Desktop", "Media playback", "block"),
+                &(what, "Cozyfin Desktop", "Media playback", "block"),
             )
             .await
             .map_err(IdleInhibitError::Inhibit)?;

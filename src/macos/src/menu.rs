@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     MenuHandle, MenuHost, MenuItem, MenuOpenError, MenuOutcome, MenuRequest, menu_has_selectable,
 };
 

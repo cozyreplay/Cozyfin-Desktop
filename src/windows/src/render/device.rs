@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use jfn_gpu_paint::Surfaces;
+use cozyfin_gpu_paint::Surfaces;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::DirectComposition::{
     DCompositionCreateDevice, IDCompositionDevice, IDCompositionTarget, IDCompositionVisual,

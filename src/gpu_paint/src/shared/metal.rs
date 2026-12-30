@@ -14,7 +14,7 @@ use crate::shared::{ImportFailed, Imported, Opened};
 pub async fn open_device(adapter: &wgpu::Adapter) -> Result<Opened, SurfaceLost> {
     let (device, queue) = adapter
         .request_device(&wgpu::DeviceDescriptor {
-            label: Some("jfn_gpu_paint device"),
+            label: Some("cozyfin_gpu_paint device"),
             required_features: wgpu::Features::empty(),
             // Adapter limits — the swapchain may be larger than the downlevel
             // 2048×2048 cap on modern displays.
@@ -126,7 +126,7 @@ impl super::Import for Importer {
             device.create_texture_from_hal::<metal::Api>(
                 hal_texture,
                 &wgpu::TextureDescriptor {
-                    label: Some("jfn_gpu_paint shared"),
+                    label: Some("cozyfin_gpu_paint shared"),
                     size: wgpu::Extent3d {
                         width,
                         height,

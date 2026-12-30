@@ -8,6 +8,7 @@ mod bundle_macos;
 mod cef;
 mod fs;
 mod install;
+mod manifest;
 mod mpv;
 mod package;
 mod paths;
@@ -18,6 +19,7 @@ mod paths;
     path = "platform_linux.rs"
 )]
 mod platform;
+mod signing;
 #[cfg(target_os = "macos")]
 mod template;
 mod version;
@@ -35,6 +37,12 @@ enum Cmd {
     Install(InstallArgs),
     Package(PackageArgs),
     FetchCef,
+    /// Write the `latest.json` installed apps find a release by.
+    Manifest(ManifestArgs),
+    /// Sign a release's `latest.json`; apps accept no other.
+    Sign(SignArgs),
+    /// Create the key releases are signed with. Done once.
+    SigningKey(SigningKeyArgs),
     /// Print the full version string (`<semver>+<short-sha>[-dirty]`).
     Version,
 }
@@ -84,6 +92,33 @@ pub struct PackageArgs {
     pub dist: PathBuf,
 }
 
+#[derive(clap::Args)]
+pub struct ManifestArgs {
+    /// Directory holding the release's downloads; `latest.json` goes there too.
+    #[arg(long, default_value = "dist")]
+    pub dist: PathBuf,
+    /// Accept a release that lacks some systems' downloads.
+    #[arg(long)]
+    pub partial: bool,
+}
+
+#[derive(clap::Args)]
+pub struct SignArgs {
+    /// The release's `latest.json`; the signature is written beside it.
+    #[arg(default_value = "dist/latest.json")]
+    pub manifest: PathBuf,
+    /// The private key, `.cozyfin-signing-key` in the home directory by default.
+    #[arg(long)]
+    pub key: Option<PathBuf>,
+}
+
+#[derive(clap::Args)]
+pub struct SigningKeyArgs {
+    /// Where to put it, `.cozyfin-signing-key` in the home directory by default.
+    #[arg(long)]
+    pub key: Option<PathBuf>,
+}
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.cmd {
@@ -92,6 +127,9 @@ fn main() -> Result<()> {
         Cmd::Package(a) => package::run(&a),
         Cmd::FetchCef => cef::ensure(&paths::cef_cache_dir()?)
             .map(|dir| println!("CEF ready: {}", dir.display())),
+        Cmd::Manifest(a) => manifest::run(&a),
+        Cmd::Sign(a) => signing::sign(&a),
+        Cmd::SigningKey(a) => signing::create(&a),
         Cmd::Version => {
             println!("{}", version::read()?.full);
             Ok(())

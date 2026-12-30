@@ -5,6 +5,8 @@
             this.type = 'input';
             this.id = 'inputPlugin';
             this.playbackManager = playbackManager;
+            // Click-to-play in native-shim.js starts playback through this.
+            window._playbackManager = playbackManager;
             this.inputManager = inputManager;
             this.positionInterval = null;
             this.artworkAbortController = null;
@@ -19,7 +21,91 @@
 
             if (playbackManager && window.Events) {
                 this.setupEvents(playbackManager);
+                if (typeof document !== 'undefined') {
+                    this.setupPlayerControls(playbackManager);
+                    this.rememberTracks(playbackManager);
+                }
             }
+        }
+
+        // The keys jellyfin-web leaves unbound (it already seeks on the
+        // arrows and J/L, sets volume on up/down, and steps the queue on
+        // Shift+N/P), and the scroll wheel for volume.
+        setupPlayerControls(pm) {
+            const videoPlayer = () => {
+                if (!document.querySelector('.videoPlayerContainer')) return null;
+                if (document.querySelector('.dialogContainer .dialog.opened')) return null;
+                return this._player();
+            };
+
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+                if (e.target?.closest?.('input, textarea, select')) return;
+                const player = videoPlayer();
+                if (!player) return;
+                const key = e.key.toLowerCase();
+                if (key === 'n') {
+                    pm.nextTrack(player);
+                } else if (key === 's') {
+                    this.cycleSubtitles(pm, player);
+                } else {
+                    return;
+                }
+                e.preventDefault();
+            });
+
+            // One volume step per wheel notch. Chromium reports a notch as a
+            // wheelDelta of 120; touchpads send fractions, which accumulate.
+            const NOTCH = 120;
+            let travelled = 0;
+            document.addEventListener('wheel', (e) => {
+                if (e.ctrlKey) return;
+                const player = videoPlayer();
+                if (!player) return;
+                travelled += e.wheelDeltaY;
+                for (; travelled >= NOTCH; travelled -= NOTCH) pm.volumeUp(player);
+                for (; travelled <= -NOTCH; travelled += NOTCH) pm.volumeDown(player);
+            }, { passive: true });
+        }
+
+        // Off, then each subtitle track, then off again.
+        cycleSubtitles(pm, player) {
+            const order = [-1, ...pm.subtitleTracks(player).map(track => track.Index)];
+            const current = order.indexOf(pm.getSubtitleStreamIndex(player) ?? -1);
+            const next = order[(current + 1) % order.length];
+            pm.setSubtitleStreamIndex(next, player);
+        }
+
+        // Records choices made in the player's menus or by key, and on an
+        // item's details page.
+        rememberTracks(pm) {
+            for (const [method, type] of [['setAudioStreamIndex', 'Audio'], ['setSubtitleStreamIndex', 'Subtitle']]) {
+                const original = pm[method];
+                if (typeof original !== 'function') continue;
+                pm[method] = (index, player) => {
+                    const target = this._player(player);
+                    if (target) {
+                        window._showTracks?.save(pm.currentItem(target), type, index, pm.currentMediaSource(target));
+                    }
+                    return original.call(pm, index, player);
+                };
+            }
+
+            document.addEventListener('change', (e) => {
+                const select = e.target;
+                const type = select.matches?.('select.selectAudio') ? 'Audio'
+                    : select.matches?.('select.selectSubtitles') ? 'Subtitle' : null;
+                const id = new URLSearchParams(window.location.hash.split('?')[1]).get('id');
+                if (!type || !id || !window.ApiClient) return;
+                const sourceId = select.closest('form')?.querySelector('.selectSource')?.value;
+                const index = Number(select.value);
+                window.ApiClient.getItem(window.ApiClient.getCurrentUserId(), id)
+                    .then(item => {
+                        const source = item.MediaSources?.find(s => s.Id === sourceId) || item.MediaSources?.[0];
+                        window._showTracks?.save(item, type, index, source);
+                    })
+                    .catch(err => console.warn('[Media] track choice not saved:', err));
+            }, true);
         }
 
         notifyMetadata(item) {

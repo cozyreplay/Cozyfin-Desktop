@@ -16,8 +16,8 @@ use x11rb::protocol::xproto::{
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as X11rbWrapperConnection;
 
-use jfn_platform_abi::BootGeometry;
-use jfn_playback::CoordinatorHandle;
+use cozyfin_platform_abi::BootGeometry;
+use cozyfin_playback::CoordinatorHandle;
 
 use crate::mpv_proxy::{EmbedContext, SharedEmbed};
 use crate::paint::PaintTier;
@@ -27,10 +27,11 @@ use crate::x11_state::{
     ResizeSync, ScreenNumber,
 };
 
-/// Must match `StartupWMClass` in `net.nullsum.JelliumDesktop.desktop` so the
+/// Must match `StartupWMClass` in `io.github.cozyreplay.CozyfinDesktop.desktop` so the
 /// DE resolves the window to that desktop file for the taskbar icon.
-const WM_CLASS_VALUE: &[u8] = b"net.nullsum.JelliumDesktop\0net.nullsum.JelliumDesktop\0";
-const APP_TITLE: &[u8] = b"Jellium Desktop";
+const WM_CLASS_VALUE: &[u8] =
+    b"io.github.cozyreplay.CozyfinDesktop\0io.github.cozyreplay.CozyfinDesktop\0";
+const APP_TITLE: &[u8] = b"Cozyfin Desktop";
 
 fn set_toplevel_identity(
     conn: &RustConnection,
@@ -157,7 +158,7 @@ fn intern_atoms(conn: &RustConnection) -> Result<Atoms, ReplyError> {
         text: intern_atom(conn, b"TEXT")?,
         text_plain_utf8: intern_atom(conn, b"text/plain;charset=utf-8")?,
         incr: intern_atom(conn, b"INCR")?,
-        jfn_selection: intern_atom(conn, b"JFN_SELECTION")?,
+        cozyfin_selection: intern_atom(conn, b"COZYFIN_SELECTION")?,
     })
 }
 
@@ -391,8 +392,8 @@ impl PaintServices {
     pub(crate) fn open(
         display: &RealDisplay,
         tier: PaintTier,
-    ) -> Result<Self, jfn_platform_abi::PlatformInitError> {
-        use jfn_platform_abi::PlatformInitError as Error;
+    ) -> Result<Self, cozyfin_platform_abi::PlatformInitError> {
+        use cozyfin_platform_abi::PlatformInitError as Error;
         let (control, screen_num) = display
             .connect()
             .map_err(|e| Error::backend("X11 control connection", e))?;
@@ -467,14 +468,14 @@ impl PaintServices {
 /// Fails when the display cannot be reached or has no such screen.
 pub fn screen_bounds(
     display: &RealDisplay,
-) -> Result<jfn_platform_abi::geometry::Bounds, HostWindowError> {
+) -> Result<cozyfin_platform_abi::geometry::Bounds, HostWindowError> {
     let (conn, screen_num) = display.connect()?;
     let root = conn
         .setup()
         .roots
         .get(screen_num)
         .ok_or(HostWindowError::ScreenMissing(screen_num))?;
-    Ok(jfn_platform_abi::geometry::Bounds {
+    Ok(cozyfin_platform_abi::geometry::Bounds {
         w: i32::from(root.width_in_pixels),
         h: i32::from(root.height_in_pixels),
     })

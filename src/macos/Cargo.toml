@@ -1,21 +1,21 @@
 [package]
-name = "jfn-macos"
+name = "cozyfin-macos"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_macos"
+name = "cozyfin_macos"
 crate-type = ["rlib"]
 
 [target.'cfg(target_os = "macos")'.dependencies]
-jfn-cef = { path = "../jfn_cef" }
-jfn-compositor-core = { path = "../compositor_core" }
-jfn-gpu-paint = { path = "../gpu_paint" }
-jfn-input = { path = "../input" }
-jfn-logging = { path = "../logging" }
-jfn-playback = { path = "../playback" }
+cozyfin-cef = { path = "../cozyfin_cef" }
+cozyfin-compositor-core = { path = "../compositor_core" }
+cozyfin-gpu-paint = { path = "../gpu_paint" }
+cozyfin-input = { path = "../input" }
+cozyfin-logging = { path = "../logging" }
+cozyfin-playback = { path = "../playback" }
 block2 = "0.6"
 cef.workspace = true
 dispatch2.workspace = true
@@ -32,8 +32,8 @@ objc2-metal.workspace = true
 objc2-quartz-core.workspace = true
 
 [dependencies]
-jfn-color = { path = "../color" }
-jfn-platform-abi = { path = "../platform_abi" }
+cozyfin-color = { path = "../color" }
+cozyfin-platform-abi = { path = "../platform_abi" }
 parking_lot.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }

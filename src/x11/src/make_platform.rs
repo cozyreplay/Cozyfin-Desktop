@@ -1,4 +1,4 @@
-//! X11 backend impl of [`jfn_platform_abi::Platform`].
+//! X11 backend impl of [`cozyfin_platform_abi::Platform`].
 
 #![allow(non_snake_case)]
 
@@ -16,19 +16,21 @@ use crate::selection::{Kind, SelectionError, Selections};
 use crate::surface;
 use crate::x11_state::{AlreadyInitialized, PaintServices, RealDisplay};
 
-use jfn_platform_abi::cursor::CursorShape;
-use jfn_platform_abi::{AllocError, DetachError, LocalBoxFuture, PlatformError, PlatformInitError};
-pub use jfn_platform_abi::{
-    DisplayBackend, IdleInhibitLevel, JfnRect, OnText, PaintFrame, Platform, Presented, ResizeGate,
-    SurfaceHandle, SurfaceSize, TitlebarControls, Visibility, VisibilityCommit, WindowDecorations,
-    WindowGeometry, WindowOwner, WindowPos,
+use cozyfin_platform_abi::cursor::CursorShape;
+use cozyfin_platform_abi::{
+    AllocError, DetachError, LocalBoxFuture, PlatformError, PlatformInitError,
+};
+pub use cozyfin_platform_abi::{
+    CozyfinRect, DisplayBackend, IdleInhibitLevel, OnText, PaintFrame, Platform, Presented,
+    ResizeGate, SurfaceHandle, SurfaceSize, TitlebarControls, Visibility, VisibilityCommit,
+    WindowDecorations, WindowGeometry, WindowOwner, WindowPos,
 };
 
-use jfn_linux_util::open_url::WaylandDisplay;
+use cozyfin_linux_util::open_url::WaylandDisplay;
 
 pub struct X11Platform {
-    playback: jfn_playback::CoordinatorHandle,
-    router: Arc<jfn_input::Router>,
+    playback: cozyfin_playback::CoordinatorHandle,
+    router: Arc<cozyfin_input::Router>,
     display: RealDisplay,
     overlays: Arc<Overlays>,
     mpv_host: crate::mpv_host::X11MpvHost,
@@ -39,19 +41,19 @@ pub struct X11Platform {
     /// `Some` from [`Platform::init`] until the cleanup.
     input: Mutex<Option<crate::input::Handle>>,
     menu: crate::menu::X11MenuHost,
-    dbus: Arc<jfn_linux_util::dbus::Dbus>,
-    media_sink: jfn_linux_util::mpris::MprisSink,
-    xdg_open: jfn_linux_util::open_url::XdgOpen,
+    dbus: Arc<cozyfin_linux_util::dbus::Dbus>,
+    media_sink: cozyfin_linux_util::mpris::MprisSink,
+    xdg_open: cozyfin_linux_util::open_url::XdgOpen,
     /// The process's GPU device, handed over by [`Platform::init`]; every
     /// surface allocated after that presents with it.
-    gpu: OnceLock<Arc<jfn_gpu_paint::Surfaces>>,
-    main_thread: jfn_platform_abi::MainThreadPark,
+    gpu: OnceLock<Arc<cozyfin_gpu_paint::Surfaces>>,
+    main_thread: cozyfin_platform_abi::MainThreadPark,
 }
 
 impl X11Platform {
     fn alloc_overlay(
         &self,
-        overlay: jfn_platform_abi::Overlay,
+        overlay: cozyfin_platform_abi::Overlay,
     ) -> Result<SurfaceHandle, AllocError> {
         let gpu = self.gpu.get().ok_or(AllocError::Uninitialized)?;
         let paint = self.paint.get().ok_or(AllocError::Uninitialized)?;
@@ -169,7 +171,7 @@ impl X11Platform {
 
     /// The scale X11 reports for the app window, or for the display before the
     /// window exists.
-    fn window_scale(&self) -> Result<jfn_platform_abi::Scale, DisplayScaleError> {
+    fn window_scale(&self) -> Result<cozyfin_platform_abi::Scale, DisplayScaleError> {
         self.mpv_host.services().map_or_else(
             || crate::scale::query_display_scale(&self.display),
             |host| Ok(host.parent.load().scale),
@@ -183,7 +185,7 @@ impl Platform for X11Platform {
     }
 
     fn default_window_decorations(&self) -> WindowDecorations {
-        jfn_linux_util::default_window_decorations()
+        cozyfin_linux_util::default_window_decorations()
     }
 
     fn resolve_window_decorations(
@@ -203,14 +205,14 @@ impl Platform for X11Platform {
 
     fn init<'a>(
         &'a self,
-        _access: &'a jfn_platform_abi::LifecycleAccess,
+        _access: &'a cozyfin_platform_abi::LifecycleAccess,
         rt: &'a tokio::runtime::Handle,
-        gpu: std::sync::Arc<jfn_gpu_paint::Surfaces>,
+        gpu: std::sync::Arc<cozyfin_gpu_paint::Surfaces>,
         _mpv: *mut c_void,
-    ) -> LocalBoxFuture<'a, Result<(), jfn_platform_abi::PlatformInitError>> {
+    ) -> LocalBoxFuture<'a, Result<(), cozyfin_platform_abi::PlatformInitError>> {
         Box::pin(async move {
             self.gpu.set(gpu).map_err(|_| {
-                jfn_platform_abi::PlatformInitError::backend(
+                cozyfin_platform_abi::PlatformInitError::backend(
                     "X11 GPU device installation",
                     "already initialized",
                 )
@@ -224,8 +226,8 @@ impl Platform for X11Platform {
 
     fn cleanup<'a>(
         &'a self,
-        _access: &'a jfn_platform_abi::LifecycleAccess,
-    ) -> LocalBoxFuture<'a, Result<(), jfn_platform_abi::DetachError>> {
+        _access: &'a cozyfin_platform_abi::LifecycleAccess,
+    ) -> LocalBoxFuture<'a, Result<(), cozyfin_platform_abi::DetachError>> {
         Box::pin(async move { self.stop_services().await })
     }
 
@@ -233,8 +235,8 @@ impl Platform for X11Platform {
     // top-level's connection can finally close.
     fn post_window_cleanup(
         &self,
-        _access: &jfn_platform_abi::LifecycleAccess,
-    ) -> Result<(), jfn_platform_abi::HostReleaseError> {
+        _access: &cozyfin_platform_abi::LifecycleAccess,
+    ) -> Result<(), cozyfin_platform_abi::HostReleaseError> {
         if let Some(window) = self.mpv_host.window() {
             *window.toplevel_connection.lock() = None;
         }
@@ -242,14 +244,14 @@ impl Platform for X11Platform {
     }
 
     fn alloc_web_overlay(&self) -> Result<SurfaceHandle, AllocError> {
-        self.alloc_overlay(jfn_platform_abi::Overlay::Web)
+        self.alloc_overlay(cozyfin_platform_abi::Overlay::Web)
     }
 
     fn alloc_shell_overlay(&self) -> Result<SurfaceHandle, AllocError> {
-        self.alloc_overlay(jfn_platform_abi::Overlay::Shell)
+        self.alloc_overlay(cozyfin_platform_abi::Overlay::Shell)
     }
 
-    fn free_surface(&self, s: SurfaceHandle) -> Result<(), jfn_platform_abi::DetachError> {
+    fn free_surface(&self, s: SurfaceHandle) -> Result<(), cozyfin_platform_abi::DetachError> {
         surface::free_surface(&self.overlays, SurfaceId::from_handle(s))
     }
 
@@ -271,7 +273,10 @@ impl Platform for X11Platform {
         surface::surface_set_top_inset(&self.overlays, SurfaceId::from_handle(s), 0);
     }
 
-    fn surface_window_target(&self, s: SurfaceHandle) -> Option<jfn_platform_abi::WindowTarget> {
+    fn surface_window_target(
+        &self,
+        s: SurfaceHandle,
+    ) -> Option<cozyfin_platform_abi::WindowTarget> {
         surface::window_target(&self.overlays, SurfaceId::from_handle(s)).unwrap_or_else(|error| {
             self.playback
                 .shutdown()
@@ -290,34 +295,34 @@ impl Platform for X11Platform {
 
     fn menu_delivery(
         &self,
-        kind: jfn_platform_abi::MenuKind,
-    ) -> jfn_platform_abi::MenuDelivery<'_> {
+        kind: cozyfin_platform_abi::MenuKind,
+    ) -> cozyfin_platform_abi::MenuDelivery<'_> {
         match kind {
-            jfn_platform_abi::MenuKind::ContextMenu => {
-                jfn_platform_abi::MenuDelivery::Host(&self.menu)
+            cozyfin_platform_abi::MenuKind::ContextMenu => {
+                cozyfin_platform_abi::MenuDelivery::Host(&self.menu)
             }
-            jfn_platform_abi::MenuKind::Dropdown => jfn_platform_abi::MenuDelivery::Page,
+            cozyfin_platform_abi::MenuKind::Dropdown => cozyfin_platform_abi::MenuDelivery::Page,
         }
     }
 
-    fn media_session(&self) -> &dyn jfn_platform_abi::MediaSink {
+    fn media_session(&self) -> &dyn cozyfin_platform_abi::MediaSink {
         &self.media_sink
     }
 
-    fn mpv_host(&self) -> &dyn jfn_platform_abi::MpvHost {
+    fn mpv_host(&self) -> &dyn cozyfin_platform_abi::MpvHost {
         &self.mpv_host
     }
 
-    fn cef_paths(&self) -> std::io::Result<jfn_platform_abi::CefPaths> {
-        jfn_linux_util::cef_paths()
+    fn cef_paths(&self) -> std::io::Result<cozyfin_platform_abi::CefPaths> {
+        cozyfin_linux_util::cef_paths()
     }
 
     fn window_decorations_supported(&self) -> bool {
         true
     }
 
-    fn window_decoration_options(&self) -> jfn_platform_abi::DecorationOptions {
-        jfn_platform_abi::DecorationOptions::with_server(false)
+    fn window_decoration_options(&self) -> cozyfin_platform_abi::DecorationOptions {
+        cozyfin_platform_abi::DecorationOptions::with_server(false)
     }
 
     fn resize_gate(&self) -> Option<&dyn ResizeGate> {
@@ -330,8 +335,8 @@ impl Platform for X11Platform {
     }
 
     // the window manager draws the titlebar; the app draws none
-    fn effective_decorations(&self) -> jfn_platform_abi::EffectiveDecorations {
-        jfn_platform_abi::EffectiveDecorations::ServerSide
+    fn effective_decorations(&self) -> cozyfin_platform_abi::EffectiveDecorations {
+        cozyfin_platform_abi::EffectiveDecorations::ServerSide
     }
 
     fn set_fullscreen(&self, fullscreen: bool) -> Result<(), PlatformError> {
@@ -344,15 +349,15 @@ impl Platform for X11Platform {
             .map_err(|e| PlatformError::new("X11 fullscreen toggle", e))
     }
 
-    fn scale(&self) -> Result<jfn_platform_abi::Scale, jfn_platform_abi::WindowStateError> {
+    fn scale(&self) -> Result<cozyfin_platform_abi::Scale, cozyfin_platform_abi::WindowStateError> {
         self.window_scale()
-            .map_err(|_| jfn_platform_abi::WindowStateError::DisplayScale)
+            .map_err(|_| cozyfin_platform_abi::WindowStateError::DisplayScale)
     }
 
     fn display_scale(
         &self,
         at: Option<WindowPos>,
-    ) -> Result<jfn_platform_abi::Scale, PlatformError> {
+    ) -> Result<cozyfin_platform_abi::Scale, PlatformError> {
         tracing::trace!(
             target: "x11::scale",
             "X11 DPI is per-server, so {at:?} names the scale X11 reports"
@@ -368,8 +373,9 @@ impl Platform for X11Platform {
 
     fn window_position(
         &self,
-    ) -> Result<Option<jfn_platform_abi::WindowPlacement>, jfn_platform_abi::WindowStateError> {
-        use jfn_platform_abi::WindowSource as _;
+    ) -> Result<Option<cozyfin_platform_abi::WindowPlacement>, cozyfin_platform_abi::WindowStateError>
+    {
+        use cozyfin_platform_abi::WindowSource as _;
         self.mpv_host.window_placement()
     }
 
@@ -377,14 +383,17 @@ impl Platform for X11Platform {
     fn clamp_window_geometry(
         &self,
         g: &WindowGeometry,
-    ) -> Result<jfn_platform_abi::PlacedGeometry, jfn_platform_abi::geometry::ClampError> {
+    ) -> Result<cozyfin_platform_abi::PlacedGeometry, cozyfin_platform_abi::geometry::ClampError>
+    {
         let bounds = crate::lifecycle::screen_bounds(&self.display)
-            .map_err(|_| jfn_platform_abi::geometry::ClampError::Monitors)?;
-        Ok(jfn_platform_abi::geometry::clamp_size_to_bounds(g, bounds))
+            .map_err(|_| cozyfin_platform_abi::geometry::ClampError::Monitors)?;
+        Ok(cozyfin_platform_abi::geometry::clamp_size_to_bounds(
+            g, bounds,
+        ))
     }
 
     // the geometry and input threads own their own loops
-    fn run_main_loop(&self) -> jfn_platform_abi::LocalBoxFuture<'_, ()> {
+    fn run_main_loop(&self) -> cozyfin_platform_abi::LocalBoxFuture<'_, ()> {
         Box::pin(self.main_thread.released())
     }
 
@@ -397,7 +406,7 @@ impl Platform for X11Platform {
     fn follow_theme_color(
         &self,
         _rt: &tokio::runtime::Handle,
-        mut theme_color: tokio::sync::watch::Receiver<jfn_color::Rgb>,
+        mut theme_color: tokio::sync::watch::Receiver<cozyfin_color::Rgb>,
     ) -> Result<(), PlatformError> {
         theme_color.mark_changed();
         self.overlays.follow_theme_color(theme_color);
@@ -447,10 +456,10 @@ impl Platform for X11Platform {
             .map_err(|e| PlatformError::new("X11 clipboard write", e))
     }
 
-    fn primary_selection(&self) -> Option<&dyn jfn_platform_abi::PrimarySelection> {
+    fn primary_selection(&self) -> Option<&dyn cozyfin_platform_abi::PrimarySelection> {
         self.selections
             .get()
-            .map(|selections| &**selections as &dyn jfn_platform_abi::PrimarySelection)
+            .map(|selections| &**selections as &dyn cozyfin_platform_abi::PrimarySelection)
     }
 
     /// CEF owns its own X11 clipboard; the shell overlay's does not reach it.
@@ -474,14 +483,14 @@ impl Platform for X11Platform {
 #[must_use]
 pub fn make_x11_platform(
     rt: &tokio::runtime::Handle,
-    directories: jfn_paths::Directories,
+    directories: cozyfin_paths::Directories,
     paint_override: Option<X11PaintOverride>,
-    playback: jfn_playback::CoordinatorHandle,
-    router: Arc<jfn_input::Router>,
+    playback: cozyfin_playback::CoordinatorHandle,
+    router: Arc<cozyfin_input::Router>,
 ) -> Box<dyn Platform> {
     let overlays = Arc::new(Overlays::new());
     let display = RealDisplay::from_env();
-    let dbus = Arc::new(jfn_linux_util::dbus::Dbus::default());
+    let dbus = Arc::new(cozyfin_linux_util::dbus::Dbus::default());
     Box::new(X11Platform {
         router,
         mpv_host: crate::mpv_host::X11MpvHost::new(
@@ -498,11 +507,11 @@ pub fn make_x11_platform(
         selections: OnceLock::new(),
         input: Mutex::new(None),
         menu: crate::menu::X11MenuHost::default(),
-        media_sink: jfn_linux_util::mpris::MprisSink::new(playback.clone(), Arc::clone(&dbus)),
+        media_sink: cozyfin_linux_util::mpris::MprisSink::new(playback.clone(), Arc::clone(&dbus)),
         dbus,
-        xdg_open: jfn_linux_util::open_url::XdgOpen::new(rt.clone()),
+        xdg_open: cozyfin_linux_util::open_url::XdgOpen::new(rt.clone()),
         playback,
         gpu: OnceLock::new(),
-        main_thread: jfn_platform_abi::MainThreadPark::default(),
+        main_thread: cozyfin_platform_abi::MainThreadPark::default(),
     })
 }

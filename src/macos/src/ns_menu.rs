@@ -7,7 +7,7 @@ use objc2::runtime::AnyObject;
 use objc2::{AnyThread, DefinedClass, define_class, msg_send};
 use objc2_foundation::{NSObject, NSPoint, NSString};
 
-use jfn_platform_abi::{MenuItemId, MenuOutcome, MenuSelection};
+use cozyfin_platform_abi::{MenuItemId, MenuOutcome, MenuSelection};
 
 use crate::dispatch::post_to_main;
 use crate::init::PlayerWindow;
@@ -49,7 +49,7 @@ struct TargetIvars {
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "JfnMenuTarget"]
+    #[name = "CozyfinMenuTarget"]
     #[ivars = TargetIvars]
     struct MenuTarget;
 

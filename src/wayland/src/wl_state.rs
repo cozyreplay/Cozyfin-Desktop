@@ -21,9 +21,9 @@ use std::os::fd::BorrowedFd;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::sync::oneshot;
 
-use jfn_gpu_paint::Surfaces;
-use jfn_platform_abi::{PlatformError, Visibility};
-use jfn_playback::Shutdown;
+use cozyfin_gpu_paint::Surfaces;
+use cozyfin_platform_abi::{PlatformError, Visibility};
+use cozyfin_playback::Shutdown;
 
 use crate::layer::SurfaceRef;
 use crate::layer_actor::LayerActor;
@@ -261,11 +261,14 @@ pub struct PlatformSurface {
     /// Set by `Platform::surface_window_target`. The actor attaches no buffer
     /// and drops every present for a surface with this set.
     pub external: bool,
-    pub overlay: jfn_platform_abi::Overlay,
+    pub overlay: cozyfin_platform_abi::Overlay,
 }
 
 impl PlatformSurface {
-    pub(crate) const fn new(visibility: Visibility, overlay: jfn_platform_abi::Overlay) -> Self {
+    pub(crate) const fn new(
+        visibility: Visibility,
+        overlay: cozyfin_platform_abi::Overlay,
+    ) -> Self {
         Self {
             surface: None,
             subsurface: None,

@@ -2,13 +2,13 @@
 //! whichever consumer [`route`] names — jellyfin-web's CEF layer or the shell
 //! overlay.
 
-use jfn_platform_abi::event_flags::EVENTFLAG_PRECISION_SCROLLING_DELTA;
-use jfn_platform_abi::{
+use cozyfin_platform_abi::event_flags::EVENTFLAG_PRECISION_SCROLLING_DELTA;
+use cozyfin_platform_abi::{
     LivePlatform, Platform, PlatformError, WebPoint, WindowBasis, WindowPoint, WindowState,
     WindowStateError,
 };
-use jfn_playback::CoordinatorHandle;
-use jfn_playback::HotkeyAction;
+use cozyfin_playback::CoordinatorHandle;
+use cozyfin_playback::HotkeyAction;
 use parking_lot::Mutex;
 use std::os::raw::c_int;
 use std::sync::OnceLock;

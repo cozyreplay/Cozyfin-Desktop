@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use jfn_platform_abi::{LocalBoxFuture, MpvHost, VoPump, VoWait, WindowDecorations};
+use cozyfin_platform_abi::{LocalBoxFuture, MpvHost, VoPump, VoWait, WindowDecorations};
 use objc2_metal::{MTLCreateSystemDefaultDevice, MTLDevice, MTLGPUFamily};
 
 /// Whether MoltenVK may use MTLHeap. Without the Mac2 GPU family the Apple
@@ -22,7 +22,7 @@ fn metal_has_mac2_family() -> bool {
 }
 
 pub struct MacosMpvHost {
-    pub(crate) playback: jfn_playback::CoordinatorHandle,
+    pub(crate) playback: cozyfin_playback::CoordinatorHandle,
     pub(crate) window: Arc<crate::init::PlayerWindow>,
 }
 
@@ -30,8 +30,8 @@ impl MpvHost for MacosMpvHost {
     fn prepare<'a>(
         &'a self,
         _configured: Option<WindowDecorations>,
-        _gpu: &'a jfn_gpu_paint::Surfaces,
-    ) -> LocalBoxFuture<'a, Result<(), jfn_platform_abi::PlatformInitError>> {
+        _gpu: &'a cozyfin_gpu_paint::Surfaces,
+    ) -> LocalBoxFuture<'a, Result<(), cozyfin_platform_abi::PlatformInitError>> {
         unsafe {
             // Used by mpv's macOS Cocoa Common to locate the bundle.
             let key = c"MPVBUNDLE";
@@ -39,7 +39,7 @@ impl MpvHost for MacosMpvHost {
             if libc::setenv(key.as_ptr(), val.as_ptr(), 1) != 0 {
                 let refused = std::io::Error::last_os_error();
                 return Box::pin(std::future::ready(Err(
-                    jfn_platform_abi::PlatformInitError::backend("MPVBUNDLE", refused),
+                    cozyfin_platform_abi::PlatformInitError::backend("MPVBUNDLE", refused),
                 )));
             }
 
@@ -54,7 +54,7 @@ impl MpvHost for MacosMpvHost {
                 if libc::setenv(key.as_ptr(), val.as_ptr(), 1) != 0 {
                     let refused = std::io::Error::last_os_error();
                     return Box::pin(std::future::ready(Err(
-                        jfn_platform_abi::PlatformInitError::backend(
+                        cozyfin_platform_abi::PlatformInitError::backend(
                             "MVK_CONFIG_USE_MTLHEAP",
                             refused,
                         ),
@@ -72,10 +72,10 @@ impl MpvHost for MacosMpvHost {
     fn run_vo_wait<'a>(
         &'a self,
         pump: &'a mut dyn VoPump,
-    ) -> LocalBoxFuture<'a, Result<(), jfn_platform_abi::PlatformInitError>> {
+    ) -> LocalBoxFuture<'a, Result<(), cozyfin_platform_abi::PlatformInitError>> {
         Box::pin(async move {
             let mpv = self.playback.player().mpv().map_err(|error| {
-                jfn_platform_abi::PlatformInitError::backend("macOS mpv window wait", error)
+                cozyfin_platform_abi::PlatformInitError::backend("macOS mpv window wait", error)
             })?;
             mpv.set_wakeup_callback(crate::dispatch::wake_main_queue);
             // Wait in the main run loop: mpv's blocking wait would starve it.
@@ -92,7 +92,7 @@ impl MpvHost for MacosMpvHost {
         })
     }
 
-    fn logical_content_size(&self) -> Option<jfn_platform_abi::LogicalSize> {
+    fn logical_content_size(&self) -> Option<cozyfin_platform_abi::LogicalSize> {
         self.window.logical_content_size()
     }
 }

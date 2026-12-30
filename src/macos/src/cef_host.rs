@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use jfn_platform_abi::{CefHost, PlatformError};
-use jfn_playback::Shutdown;
+use cozyfin_platform_abi::{CefHost, PlatformError};
+use cozyfin_playback::Shutdown;
 
 use crate::cef_pump::MessagePump;
 use crate::init::PlayerWindow;

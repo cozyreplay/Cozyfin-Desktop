@@ -14,9 +14,6 @@ pub enum Kind {
     #[error("no usable adapter available")]
     NoAdapter,
     #[cfg(target_os = "linux")]
-    #[error("the X display's render node: {0}")]
-    RenderNode(String),
-    #[cfg(target_os = "linux")]
     #[error("{query}: {source}")]
     DeviceQuery {
         query: &'static str,

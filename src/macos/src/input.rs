@@ -1,8 +1,8 @@
-//! macOS input — NSEvent translation + JellyfinInputView NSView subclass.
+//! macOS input — NSEvent translation + CozyfinInputView NSView subclass.
 //!
 //! The NSView is created by `PlayerWindow::attach` through
-//! `jfn_input_macos_create_view`;
-//! `jfn_input_macos_set_cursor` is wired into the Platform vtable.
+//! `cozyfin_input_macos_create_view`;
+//! `cozyfin_input_macos_set_cursor` is wired into the Platform vtable.
 //!
 //! Event dispatch goes through the [`Router`] implemented in
 //! `src/input/src/lib.rs` (active-browser lookup, hotkey classification,
@@ -30,15 +30,15 @@ extern_class!(
     pub struct NSView;
 );
 
-use jfn_input::buttons::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
-use jfn_input::scroll::ScrollAccum;
-use jfn_platform_abi::cursor::CursorShape;
-use jfn_platform_abi::event_flags::{
+use cozyfin_input::buttons::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
+use cozyfin_input::scroll::ScrollAccum;
+use cozyfin_platform_abi::cursor::CursorShape;
+use cozyfin_platform_abi::event_flags::{
     EVENTFLAG_ALT_DOWN, EVENTFLAG_COMMAND_DOWN, EVENTFLAG_CONTROL_DOWN,
     EVENTFLAG_LEFT_MOUSE_BUTTON, EVENTFLAG_MIDDLE_MOUSE_BUTTON, EVENTFLAG_RIGHT_MOUSE_BUTTON,
     EVENTFLAG_SHIFT_DOWN,
 };
-use jfn_platform_abi::{DetachError, WindowPoint};
+use cozyfin_platform_abi::{DetachError, WindowPoint};
 
 // NSEventModifierFlags (NSEvent.h).
 const NSEVENT_MOD_SHIFT: u64 = 1 << 17;
@@ -65,8 +65,8 @@ const NS_TRACKING_IN_VISIBLE_RECT: u64 = 0x200;
 // Cross-crate entry points
 // =====================================================================
 
-use jfn_input::key::{KeyReport, PhysicalKey};
-use jfn_input::{EditCommand, HistoryDirection, PointerFocus, Router};
+use cozyfin_input::key::{KeyReport, PhysicalKey};
+use cozyfin_input::{EditCommand, HistoryDirection, PointerFocus, Router};
 
 use crate::dispatch::post_to_main;
 use crate::init::CallbackFailures;
@@ -251,7 +251,7 @@ fn ns_cursor_for(shape: CursorShape) -> Retained<NSCursor> {
 }
 
 /// Platform::set_cursor — safe to call from any thread.
-pub(crate) fn jfn_input_macos_set_cursor(cursor: &Arc<Mutex<Cursor>>, shape: CursorShape) {
+pub(crate) fn cozyfin_input_macos_set_cursor(cursor: &Arc<Mutex<Cursor>>, shape: CursorShape) {
     cursor.lock().shape = shape;
     let cursor = Arc::clone(cursor);
     post_to_main(move || cursor.lock().apply());
@@ -276,7 +276,7 @@ fn flush_scroll_accumulator(scroll: &Mutex<ScrollAccum>, router: &Router) {
 }
 
 // =====================================================================
-// JellyfinInputView — transparent NSView capturing input for CEF.
+// CozyfinInputView — transparent NSView capturing input for CEF.
 // =====================================================================
 
 struct ViewIvars {
@@ -293,7 +293,7 @@ struct ViewIvars {
 
 define_class!(
     #[unsafe(super(NSView))]
-    #[name = "JellyfinInputView"]
+    #[name = "CozyfinInputView"]
     #[ivars = ViewIvars]
     struct InputView;
 
@@ -569,9 +569,9 @@ define_class!(
             } else if action == objc2::sel!(redo:) {
                 field.redo
             } else if action == objc2::sel!(cut:) || action == objc2::sel!(copy:) {
-                field.text == jfn_input::FieldText::Selected
+                field.text == cozyfin_input::FieldText::Selected
             } else if action == objc2::sel!(selectAll:) {
-                field.text != jfn_input::FieldText::Empty
+                field.text != cozyfin_input::FieldText::Empty
             } else {
                 true
             };
@@ -713,7 +713,7 @@ fn key_event_fields(event: &AnyObject) -> (i32, u32, u16, u16, u16, Option<char>
         kc,
         ch,
         ch_nomod,
-        jfn_input::key::logical_char(u32::from(ch_nomod)),
+        cozyfin_input::key::logical_char(u32::from(ch_nomod)),
     )
 }
 
@@ -724,7 +724,7 @@ fn key_event_fields(event: &AnyObject) -> (i32, u32, u16, u16, u16, Option<char>
 
 /// `None` when AppKit creates no view. The caller adds it to the window's
 /// content view subtree.
-pub(crate) fn jfn_input_macos_create_view(
+pub(crate) fn cozyfin_input_macos_create_view(
     router: Arc<Router>,
     cursor: Arc<Mutex<Cursor>>,
     failures: CallbackFailures,

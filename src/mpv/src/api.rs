@@ -4,7 +4,7 @@
 //! ([`FIRE_AND_FORGET_REPLY`]): `Ok` means mpv queued the request. Property
 //! reads are synchronous and must only be issued from non-event contexts.
 
-use jfn_color::{MalformedColor, Rgb};
+use cozyfin_color::{MalformedColor, Rgb};
 
 use crate::event::{FIRE_AND_FORGET_REPLY, ReplyUserdata};
 use crate::sys;

@@ -1,12 +1,12 @@
 [package]
-name = "jfn-paths"
+name = "cozyfin-paths"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_paths"
+name = "cozyfin_paths"
 crate-type = ["rlib"]
 
 [dependencies]

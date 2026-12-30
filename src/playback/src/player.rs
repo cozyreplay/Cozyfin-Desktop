@@ -1,6 +1,6 @@
 use std::sync::{Arc, Weak};
 
-use jfn_mpv::{Error, Handle, Result};
+use cozyfin_mpv::{Error, Handle, Result};
 use parking_lot::Mutex;
 
 /// The mpv that playback drives, borrowed from its owner: it answers from

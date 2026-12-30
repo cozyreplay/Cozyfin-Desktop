@@ -66,7 +66,7 @@ pub fn shm_free(buf: &mut ShmBuffer, conn: &RustConnection) -> Result<(), Connec
 
 fn attach_memfd(conn: &RustConnection, size: usize) -> Result<(shm::Seg, MmapMut), ShmError> {
     let fd = memfd_create(
-        c"jellium-shm",
+        c"cozyfin-shm",
         MFdFlags::MFD_CLOEXEC | MFdFlags::MFD_ALLOW_SEALING,
     )?;
     ftruncate(&fd, i64::try_from(size)?)?;

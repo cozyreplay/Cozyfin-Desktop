@@ -1,6 +1,6 @@
 //! Page-derived chrome inputs.
 //!
-//! Held below both jfn-cef, which writes them from jellyfin-web's bindings,
+//! Held below both cozyfin-cef, which writes them from jellyfin-web's bindings,
 //! and the application shell, which draws the titlebar from them.
 
 use tokio::sync::watch;

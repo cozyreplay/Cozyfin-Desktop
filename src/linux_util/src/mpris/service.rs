@@ -12,8 +12,8 @@ use zbus::object_server::{Interface, InterfaceRef, SignalEmitter};
 use zbus::{ObjectPath, OwnedVariant, Variant};
 
 use super::projection;
-use jfn_playback::sink_core;
-use jfn_playback::{
+use cozyfin_playback::sink_core;
+use cozyfin_playback::{
     CoordinatorHandle, MediaMetadata, PlaybackEvent, PlaybackEventKind, PlaybackSnapshot,
     ScreenMode,
 };
@@ -49,7 +49,7 @@ impl Content {
 }
 
 const TRACK_ID: ObjectPath<'static> =
-    ObjectPath::from_static_str_unchecked("/net/nullsum/JelliumDesktop/track/1");
+    ObjectPath::from_static_str_unchecked("/io/github/cozyreplay/CozyfinDesktop/track/1");
 
 fn metadata_to_dict(meta: &MediaMetadata) -> HashMap<String, Variant<'static>> {
     let mut m = HashMap::new();
@@ -207,7 +207,7 @@ struct Player {
 struct Request {
     action: Action,
     playback: CoordinatorHandle,
-    done: oneshot::Sender<jfn_mpv::Result<()>>,
+    done: oneshot::Sender<cozyfin_mpv::Result<()>>,
 }
 
 enum Action {
@@ -376,7 +376,7 @@ pub enum MprisError {
     #[error("Seeked signal: {0}")]
     Seeked(#[source] zbus::Error),
     #[error("playback request: {0}")]
-    Playback(#[from] jfn_mpv::Error),
+    Playback(#[from] cozyfin_mpv::Error),
 }
 
 /// A live session-bus registration.
@@ -478,7 +478,7 @@ async fn connect(
 
     let state = Arc::new(Mutex::new(State::fresh()));
     let root = Root {
-        identity: "Jellium Desktop",
+        identity: "Cozyfin Desktop",
         offers: Offers {
             window: WindowOffers {
                 raise: false,

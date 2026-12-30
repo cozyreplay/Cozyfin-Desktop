@@ -5,7 +5,7 @@
 //! `surface_resize` and `set_surface_visibility` arrive from other threads and
 //! are dispatched onto the main queue.
 //!
-//! Pixels go through `jfn-gpu-paint`. Configuring a surface mutates the
+//! Pixels go through `cozyfin-gpu-paint`. Configuring a surface mutates the
 //! `CAMetalLayer`, so it happens only inside a main-thread closure: at surface
 //! construction and in `Surface::resize`, never in a present.
 //!
@@ -29,13 +29,14 @@ use objc2_app_kit::{NSAutoresizingMaskOptions, NSView, NSWindowOrderingMode};
 use objc2_foundation::{NSDictionary, NSMutableDictionary, NSNull, NSRect, NSString};
 use objc2_quartz_core::{CAAction, CAMetalLayer};
 
-use jfn_compositor_core::stack::SurfaceStack;
-use jfn_compositor_core::transition::TransitionGate;
-use jfn_gpu_paint::{
+use cozyfin_compositor_core::stack::SurfaceStack;
+use cozyfin_compositor_core::transition::TransitionGate;
+use cozyfin_gpu_paint::{
     FrameSize, Pixels, PresentFailed, SharedTexture, Surface as Painter, Surfaces, WindowTarget,
 };
-use jfn_platform_abi::{
-    Ack, AllocError, DetachError, JfnRect, PhysicalSize, Presented, Visibility, VisibilityCommit,
+use cozyfin_platform_abi::{
+    Ack, AllocError, CozyfinRect, DetachError, PhysicalSize, Presented, Visibility,
+    VisibilityCommit,
 };
 
 use crate::dispatch::{is_main_thread, run_on_main_async, run_on_main_sync};
@@ -89,7 +90,7 @@ unsafe impl Send for SurfacePtr {}
 /// gate on the expected-size match.
 pub(crate) struct MacosResizeGate(Mutex<TransitionGate>);
 
-impl jfn_platform_abi::ResizeGate for MacosResizeGate {
+impl cozyfin_platform_abi::ResizeGate for MacosResizeGate {
     /// Enters the transition without capturing a size.
     fn begin(&self) {
         self.0.lock().begin();
@@ -103,7 +104,7 @@ impl jfn_platform_abi::ResizeGate for MacosResizeGate {
         self.0.lock().in_transition()
     }
 
-    fn set_expected(&self, size: jfn_platform_abi::PhysicalSize) {
+    fn set_expected(&self, size: cozyfin_platform_abi::PhysicalSize) {
         self.0.lock().set_expected((size.w, size.h));
     }
 }
@@ -131,7 +132,7 @@ pub(crate) struct Compositor {
 unsafe fn create_content_layer(
     content_view: *mut AnyObject,
     frame: NSRect,
-    scale: jfn_platform_abi::Scale,
+    scale: cozyfin_platform_abi::Scale,
     visibility: Visibility,
 ) -> (*mut AnyObject, *mut AnyObject) {
     unsafe {
@@ -224,7 +225,7 @@ impl Compositor {
     /// `gpu` is the process's GPU device; the surface's painter is built on it.
     pub(crate) fn alloc_surface(
         &self,
-        overlay: jfn_platform_abi::Overlay,
+        overlay: cozyfin_platform_abi::Overlay,
         gpu: Arc<Surfaces>,
     ) -> Result<*mut c_void, AllocError> {
         let mut surface = Surface::new(gpu);
@@ -241,8 +242,10 @@ impl Compositor {
             let mut stack = self.surfaces.lock();
             stack.register(SurfacePtr(surf_ptr));
             let order = match overlay {
-                jfn_platform_abi::Overlay::Web => [&[SurfacePtr(surf_ptr)], stack.stack()].concat(),
-                jfn_platform_abi::Overlay::Shell => {
+                cozyfin_platform_abi::Overlay::Web => {
+                    [&[SurfacePtr(surf_ptr)], stack.stack()].concat()
+                }
+                cozyfin_platform_abi::Overlay::Shell => {
                     [stack.stack(), &[SurfacePtr(surf_ptr)]].concat()
                 }
             };
@@ -346,7 +349,7 @@ impl Compositor {
         s: *mut c_void,
         pixels: &[u8],
         size: PhysicalSize,
-        dirty: &[JfnRect],
+        dirty: &[CozyfinRect],
         failures: &CallbackFailures,
     ) -> Option<Presented> {
         if pixels.is_empty() || size.w <= 0 || size.h <= 0 {
@@ -479,7 +482,7 @@ impl Compositor {
     pub(crate) fn resize(
         self: &Arc<Self>,
         s: *mut c_void,
-        size: jfn_platform_abi::SurfaceSize,
+        size: cozyfin_platform_abi::SurfaceSize,
         failures: CallbackFailures,
     ) {
         if s.is_null() {

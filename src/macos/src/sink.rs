@@ -1,5 +1,5 @@
 //! macOS Now Playing / `MPRemoteCommandCenter` sink. The shared
-//! [`jfn_playback::sink_core`] harness owns the event queue and consumer
+//! [`cozyfin_playback::sink_core`] harness owns the event queue and consumer
 //! thread; this module supplies a [`MacosSink`] whose `deliver` drives
 //! `MPNowPlayingInfoCenter`. Inbound `MPRemoteCommand` callbacks dispatch via
 //! [`sink_core::execute`] / [`sink_core::seek_to_ms`].
@@ -13,11 +13,11 @@ use std::time::Instant;
 use libloading::Library;
 use libloading::os::unix::Library as ProgramImage;
 
-use jfn_platform_abi::PlatformError;
-use jfn_playback::sink_core::{
+use cozyfin_platform_abi::PlatformError;
+use cozyfin_playback::sink_core::{
     self, MediaCommand, Phase, PositionThrottle, QueuedSink, RunningSink, map_kind_to_phase,
 };
-use jfn_playback::{
+use cozyfin_playback::{
     CoordinatorHandle, MediaMetadata, MediaType as PbMediaType, PlaybackEvent, PlaybackEventKind,
 };
 use objc2::rc::{Allocated, Retained};
@@ -112,7 +112,7 @@ impl MediaKeysIvars {
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "JfnMediaKeysDelegate"]
+    #[name = "CozyfinMediaKeysDelegate"]
     #[ivars = MediaKeysIvars]
     struct MediaKeysDelegate;
 

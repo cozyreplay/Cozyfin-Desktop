@@ -8,12 +8,12 @@ DIST_DIR="${REPO_ROOT}/dist"
 mkdir -p "$BUILD_OUT" "$DIST_DIR"
 cd "$BUILD_OUT"
 
-MANIFEST="${SCRIPT_DIR}/net.nullsum.JelliumDesktop.yml"
-APP_ID="net.nullsum.JelliumDesktop"
+MANIFEST="${SCRIPT_DIR}/io.github.cozyreplay.CozyfinDesktop.yml"
+APP_ID="io.github.cozyreplay.CozyfinDesktop"
 VERSION="$(cargo run --quiet --manifest-path "${REPO_ROOT}/src/xtask/Cargo.toml" -- version)"
 DATE="$(date -u +%Y-%m-%d)"
 ARCH="$(uname -m)"
-BUNDLE_NAME="JelliumDesktop-${VERSION}-linux-${ARCH}.flatpak"
+BUNDLE_NAME="CozyfinDesktop-${VERSION}-linux-${ARCH}.flatpak"
 RUNTIME_VERSION="25.08"
 
 # Check dependencies
@@ -34,7 +34,7 @@ if ! flatpak info --user org.freedesktop.Sdk.Extension.rust-stable//$RUNTIME_VER
     flatpak install --user -y flathub org.freedesktop.Sdk.Extension.rust-stable//$RUNTIME_VERSION
 fi
 
-# llvm SDK extension provides libclang.so for bindgen (jfn-mpv's
+# llvm SDK extension provides libclang.so for bindgen (cozyfin-mpv's
 # build.rs runs bindgen on mpv + libavcodec headers).
 if ! flatpak info --user org.freedesktop.Sdk.Extension.llvm20//$RUNTIME_VERSION >/dev/null 2>&1 && \
    ! flatpak info --system org.freedesktop.Sdk.Extension.llvm20//$RUNTIME_VERSION >/dev/null 2>&1; then
@@ -55,7 +55,7 @@ git -C "$SRC_DIR" checkout-index -a
 
 # Generate metainfo.xml with the current version injected.
 python3 "${SCRIPT_DIR}/generate_metainfo.py" \
-    --template "${REPO_ROOT}/resources/linux/net.nullsum.JelliumDesktop.metainfo.xml" \
+    --template "${REPO_ROOT}/resources/linux/io.github.cozyreplay.CozyfinDesktop.metainfo.xml" \
     --output "${BUILD_OUT}/generated.metainfo.xml" \
     --version "$VERSION" \
     --date "$DATE"

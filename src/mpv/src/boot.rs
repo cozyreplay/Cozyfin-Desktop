@@ -122,9 +122,9 @@ fn apply_defaults(handle: &Handle, display: DisplayBackend) -> Result<(), BootEr
         }
     );
     set("border", if suppress_ssd { "no" } else { "yes" })?;
-    set("title", "Jellium Desktop")?;
+    set("title", "Cozyfin Desktop")?;
     if matches!(display, DisplayBackend::Wayland { .. }) {
-        set("wayland-app-id", "net.nullsum.JelliumDesktop")?;
+        set("wayland-app-id", "io.github.cozyreplay.CozyfinDesktop")?;
     }
 
     // Keep window open when idle. `force-window=yes` (not "immediate")

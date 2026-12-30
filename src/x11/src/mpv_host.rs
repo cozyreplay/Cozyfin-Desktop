@@ -1,11 +1,11 @@
 use std::sync::{Arc, OnceLock};
 
-use jfn_compositor_core::transition::TransitionGate;
-use jfn_paths::Directories;
-use jfn_platform_abi::{
+use cozyfin_compositor_core::transition::TransitionGate;
+use cozyfin_paths::Directories;
+use cozyfin_platform_abi::{
     BootGeometry, LocalBoxFuture, MpvHost, PlatformInitError, WindowDecorations,
 };
-use jfn_playback::CoordinatorHandle;
+use cozyfin_playback::CoordinatorHandle;
 use parking_lot::Mutex;
 
 use crate::lifecycle::{AppWindow, HostWindowError};
@@ -100,7 +100,7 @@ impl MpvHost for X11MpvHost {
     fn prepare<'a>(
         &'a self,
         _configured: Option<WindowDecorations>,
-        gpu: &'a jfn_gpu_paint::Surfaces,
+        gpu: &'a cozyfin_gpu_paint::Surfaces,
     ) -> LocalBoxFuture<'a, Result<(), PlatformInitError>> {
         Box::pin(async move {
             let mut proxy = self.proxy.lock();
@@ -140,7 +140,7 @@ impl MpvHost for X11MpvHost {
 
     // mpv is embedded and passive here; its `osd-dimensions` is the authority
     // for the size ingest reads
-    fn logical_content_size(&self) -> Option<jfn_platform_abi::LogicalSize> {
+    fn logical_content_size(&self) -> Option<cozyfin_platform_abi::LogicalSize> {
         None
     }
 

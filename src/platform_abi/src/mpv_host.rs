@@ -32,7 +32,7 @@ pub trait MpvHost: Send + Sync {
     fn prepare<'a>(
         &'a self,
         _configured: Option<WindowDecorations>,
-        _gpu: &'a jfn_gpu_paint::Surfaces,
+        _gpu: &'a cozyfin_gpu_paint::Surfaces,
     ) -> LocalBoxFuture<'a, Result<(), crate::PlatformInitError>> {
         Box::pin(std::future::ready(Ok(())))
     }

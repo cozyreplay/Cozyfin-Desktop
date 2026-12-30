@@ -1,7 +1,7 @@
 //! Idle-inhibit sink. Watches phase + `media_type` transitions and drives
 //! the platform idle-inhibit level.
 
-use jfn_platform_abi::{IdleInhibitLevel, LivePlatform};
+use cozyfin_platform_abi::{IdleInhibitLevel, LivePlatform};
 
 use crate::types::{MediaType, PlaybackEvent, PlaybackEventKind, PlaybackPhase, PlaybackSnapshot};
 

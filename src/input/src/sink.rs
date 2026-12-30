@@ -6,7 +6,7 @@
 
 use crate::Router;
 use crate::route::ShellState;
-use jfn_platform_abi::{WebPoint, WindowPoint};
+use cozyfin_platform_abi::{WebPoint, WindowPoint};
 use std::os::raw::c_int;
 
 pub trait WebInput: Send + Sync {

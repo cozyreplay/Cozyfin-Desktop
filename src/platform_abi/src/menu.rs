@@ -128,8 +128,8 @@ pub fn menu_scripts(platform: &dyn crate::Platform, kind: MenuKind) -> &'static 
 /// Native menu access is borrowed from the platform lease.
 ///
 /// ```compile_fail
-/// fn escape(lease: &jfn_platform_abi::PlatformLease) -> jfn_platform_abi::MenuDelivery<'static> {
-///     lease.menu_delivery(jfn_platform_abi::MenuKind::ContextMenu)
+/// fn escape(lease: &cozyfin_platform_abi::PlatformLease) -> cozyfin_platform_abi::MenuDelivery<'static> {
+///     lease.menu_delivery(cozyfin_platform_abi::MenuKind::ContextMenu)
 /// }
 /// ```
 #[derive(Copy, Clone)]

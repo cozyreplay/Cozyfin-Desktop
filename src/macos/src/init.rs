@@ -1,6 +1,6 @@
 //! macOS NSApplication lifecycle + window/display-link/menu init.
 //!
-//! JellyfinApplication NSApplication subclass conforming to CefAppProtocol,
+//! CozyfinApplication NSApplication subclass conforming to CefAppProtocol,
 //! the application menu bar (App + Edit), the CADisplayLink target that
 //! drives external BeginFrame per browser, and the NSWindow.windowShouldClose:
 //! swizzle that routes the WM close button into the app's shutdown.
@@ -26,11 +26,11 @@ use objc2_app_kit::{
 use objc2_foundation::{NSObject, NSObjectProtocol, NSRect, NSString};
 
 use crate::compositor::Compositor;
-use crate::input::{Cursor, jfn_input_macos_create_view};
+use crate::input::{Cursor, cozyfin_input_macos_create_view};
 
-use jfn_platform_abi::{DetachError, LogicalSize, PlatformError, PlatformInitError};
-use jfn_playback::lifecycle::LifecycleEvent;
-use jfn_playback::{CoordinatorHandle, Shutdown};
+use cozyfin_platform_abi::{DetachError, LogicalSize, PlatformError, PlatformInitError};
+use cozyfin_playback::lifecycle::LifecycleEvent;
+use cozyfin_playback::{CoordinatorHandle, Shutdown};
 
 // Foundation log target for parity with C++ LOG_PLATFORM.
 const LOG_TARGET: &str = "Platform";
@@ -52,14 +52,14 @@ pub(crate) struct PlayerWindow {
     frame_driver: Arc<Mutex<Option<FrameDriver>>>,
     /// Registered with the notification centers, which do not retain it. It
     /// refers back to this window weakly.
-    wake_observer: Mutex<Option<Retained<JellyfinWakeTarget>>>,
+    wake_observer: Mutex<Option<Retained<CozyfinWakeTarget>>>,
 }
 
 #[derive(Default)]
 struct Attached {
     /// mpv's `NSWindow`.
     window: Option<Retained<AnyObject>>,
-    /// The `JellyfinInputView` over the window's content.
+    /// The `CozyfinInputView` over the window's content.
     input_view: Option<Retained<AnyObject>>,
     display_link: Option<DisplayLink>,
 }
@@ -103,13 +103,13 @@ impl PlayerWindow {
         self.attached.lock().window.clone()
     }
 
-    /// The `JellyfinInputView`, while it is attached, so a restack can
+    /// The `CozyfinInputView`, while it is attached, so a restack can
     /// re-anchor it on top of the overlay views.
     pub(crate) fn input_view(&self) -> Option<Retained<AnyObject>> {
         self.attached.lock().input_view.clone()
     }
 
-    /// Logical content view size in points. Backs `JfnIngest`'s macOS-only
+    /// Logical content view size in points. Backs `CozyfinIngest`'s macOS-only
     /// "use the OS's logical size, not osd-dimensions" branch.
     pub(crate) fn logical_content_size(&self) -> Option<LogicalSize> {
         let window = self.ns_window()?;
@@ -163,19 +163,19 @@ unsafe fn apply_theme_color_to_window(win: &AnyObject, rgb: u32) -> Result<(), W
 }
 
 // =====================================================================
-// JellyfinApplication — NSApplication subclass conforming to
+// CozyfinApplication — NSApplication subclass conforming to
 // CefAppProtocol. Stores the BOOL `handlingSendEvent_` in a Cell ivar.
 // =====================================================================
 
 #[derive(Default)]
-struct JellyfinAppIvars {
+struct CozyfinAppIvars {
     handling_send_event: Cell<bool>,
 }
 
 // SAFETY: NSApplication runs on the main thread; instance state is only
 // touched from main.
-unsafe impl Send for JellyfinAppIvars {}
-unsafe impl Sync for JellyfinAppIvars {}
+unsafe impl Send for CozyfinAppIvars {}
+unsafe impl Sync for CozyfinAppIvars {}
 
 extern_class!(
     #[unsafe(super(NSObject))]
@@ -185,11 +185,11 @@ extern_class!(
 
 define_class!(
     #[unsafe(super(NSApplication))]
-    #[name = "JellyfinApplication"]
-    #[ivars = JellyfinAppIvars]
-    struct JellyfinApplication;
+    #[name = "CozyfinApplication"]
+    #[ivars = CozyfinAppIvars]
+    struct CozyfinApplication;
 
-    impl JellyfinApplication {
+    impl CozyfinApplication {
         #[unsafe(method(isHandlingSendEvent))]
         fn is_handling_send_event(&self) -> bool {
             self.ivars().handling_send_event.get()
@@ -235,7 +235,7 @@ define_class!(
     }
 );
 
-/// Attach the `CefAppProtocol` protocol to the `JellyfinApplication` class
+/// Attach the `CefAppProtocol` protocol to the `CozyfinApplication` class
 /// at runtime. The protocol is declared only in CEF's C++ headers; we look
 /// it up by name and add it to the class so
 /// `[NSApp conformsToProtocol:@protocol(CefAppProtocol)]` is true.
@@ -256,17 +256,17 @@ fn attach_cef_app_protocol(cls: &AnyClass) -> Result<(), PlatformInitError> {
 }
 
 // =====================================================================
-// JellyfinAppMenuTarget — selects the combined overlay's About tab from the
+// CozyfinAppMenuTarget — selects the combined overlay's About tab from the
 // native App menu's "About" item.
 // =====================================================================
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "JellyfinAppMenuTarget"]
+    #[name = "CozyfinAppMenuTarget"]
     #[ivars = Arc<dyn Fn() + Send + Sync>]
-    pub struct JellyfinAppMenuTarget;
+    pub struct CozyfinAppMenuTarget;
 
-    impl JellyfinAppMenuTarget {
+    impl CozyfinAppMenuTarget {
         #[unsafe(method(showAbout:))]
         unsafe fn show_about(&self, _sender: *mut AnyObject) {
             // The installed shell handler retargets the persistent overlay to
@@ -275,7 +275,7 @@ define_class!(
         }
     }
 
-    unsafe impl NSObjectProtocol for JellyfinAppMenuTarget {}
+    unsafe impl NSObjectProtocol for CozyfinAppMenuTarget {}
 );
 
 // =====================================================================
@@ -287,22 +287,22 @@ define_class!(
 // =====================================================================
 // Lifecycle observer — bridges NSApplication hide/unhide notifications
 // and NSWorkspace will-sleep/did-wake notifications into the manager
-// FSM (jfn_playback::lifecycle).
+// FSM (cozyfin_playback::lifecycle).
 // =====================================================================
 
 pub struct LifecycleIvars {
     playback: CoordinatorHandle,
-    router: Arc<jfn_input::Router>,
+    router: Arc<cozyfin_input::Router>,
     failures: CallbackFailures,
 }
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "JellyfinLifecycleObserver"]
+    #[name = "CozyfinLifecycleObserver"]
     #[ivars = LifecycleIvars]
-    pub struct JellyfinLifecycleObserver;
+    pub struct CozyfinLifecycleObserver;
 
-    impl JellyfinLifecycleObserver {
+    impl CozyfinLifecycleObserver {
         /// The app ends by its own shutdown, not by AppKit exiting the process.
         #[unsafe(method(applicationShouldTerminate:))]
         unsafe fn application_should_terminate(
@@ -354,24 +354,24 @@ define_class!(
         }
     }
 
-    unsafe impl NSObjectProtocol for JellyfinLifecycleObserver {}
+    unsafe impl NSObjectProtocol for CozyfinLifecycleObserver {}
 );
 
 unsafe fn install_lifecycle_observer(
     app: *mut AnyObject,
     playback: CoordinatorHandle,
-    router: Arc<jfn_input::Router>,
+    router: Arc<cozyfin_input::Router>,
     failures: CallbackFailures,
-) -> Retained<JellyfinLifecycleObserver> {
+) -> Retained<CozyfinLifecycleObserver> {
     unsafe {
-        let observer: Allocated<JellyfinLifecycleObserver> =
-            msg_send![JellyfinLifecycleObserver::class(), alloc];
+        let observer: Allocated<CozyfinLifecycleObserver> =
+            msg_send![CozyfinLifecycleObserver::class(), alloc];
         let observer = observer.set_ivars(LifecycleIvars {
             playback,
             router,
             failures,
         });
-        let observer: Retained<JellyfinLifecycleObserver> = msg_send![super(observer), init];
+        let observer: Retained<CozyfinLifecycleObserver> = msg_send![super(observer), init];
 
         let _: () = msg_send![app, setDelegate: &*observer];
 
@@ -437,11 +437,11 @@ struct DisplayLinkIvars {
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "JellyfinDisplayLinkTarget"]
+    #[name = "CozyfinDisplayLinkTarget"]
     #[ivars = DisplayLinkIvars]
-    struct JellyfinDisplayLinkTarget;
+    struct CozyfinDisplayLinkTarget;
 
-    impl JellyfinDisplayLinkTarget {
+    impl CozyfinDisplayLinkTarget {
         #[unsafe(method(tick:))]
         unsafe fn tick(&self, _link: *mut AnyObject) {
             if self.ivars().shutdown.is_requested() {
@@ -454,7 +454,7 @@ define_class!(
         }
     }
 
-    unsafe impl NSObjectProtocol for JellyfinDisplayLinkTarget {}
+    unsafe impl NSObjectProtocol for CozyfinDisplayLinkTarget {}
 );
 
 // =====================================================================
@@ -473,7 +473,7 @@ pub(crate) enum DisplayLinkError {
 /// main thread.
 struct DisplayLink {
     link: Retained<AnyObject>,
-    _target: Retained<JellyfinDisplayLinkTarget>,
+    _target: Retained<CozyfinDisplayLinkTarget>,
 }
 
 impl Drop for DisplayLink {
@@ -490,13 +490,13 @@ unsafe fn build_display_link(
     frame_driver: &Arc<Mutex<Option<FrameDriver>>>,
 ) -> Result<DisplayLink, DisplayLinkError> {
     unsafe {
-        let target: Allocated<JellyfinDisplayLinkTarget> =
-            msg_send![JellyfinDisplayLinkTarget::class(), alloc];
+        let target: Allocated<CozyfinDisplayLinkTarget> =
+            msg_send![CozyfinDisplayLinkTarget::class(), alloc];
         let target = target.set_ivars(DisplayLinkIvars {
             shutdown: shutdown.clone(),
             frame_driver: Arc::clone(frame_driver),
         });
-        let target: Retained<JellyfinDisplayLinkTarget> = msg_send![super(target), init];
+        let target: Retained<CozyfinDisplayLinkTarget> = msg_send![super(target), init];
 
         let screen: *mut AnyObject = msg_send![window, screen];
         if screen.is_null() {
@@ -598,7 +598,7 @@ impl PlayerWindow {
 }
 
 // =====================================================================
-// JellyfinWakeTarget — observer for NSWorkspaceDidWakeNotification and
+// CozyfinWakeTarget — observer for NSWorkspaceDidWakeNotification and
 // NSApplicationDidChangeScreenParametersNotification. Both leave the
 // screen-bound CADisplayLink stale (the display it was attached to slept
 // or was reconfigured); restarting the link against the window's current
@@ -612,11 +612,11 @@ struct WakeIvars {
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "JellyfinWakeTarget"]
+    #[name = "CozyfinWakeTarget"]
     #[ivars = WakeIvars]
-    struct JellyfinWakeTarget;
+    struct CozyfinWakeTarget;
 
-    impl JellyfinWakeTarget {
+    impl CozyfinWakeTarget {
         #[unsafe(method(displayLinkNeedsRestart:))]
         unsafe fn display_link_needs_restart(&self, _note: *mut AnyObject) {
             tracing::info!(
@@ -632,7 +632,7 @@ define_class!(
         }
     }
 
-    unsafe impl NSObjectProtocol for JellyfinWakeTarget {}
+    unsafe impl NSObjectProtocol for CozyfinWakeTarget {}
 );
 
 /// Subscribe to the system wake and screen-reconfiguration notifications
@@ -641,11 +641,11 @@ define_class!(
 unsafe fn start_wake_observer(
     window: Weak<PlayerWindow>,
     failures: CallbackFailures,
-) -> Retained<JellyfinWakeTarget> {
+) -> Retained<CozyfinWakeTarget> {
     unsafe {
-        let target: Allocated<JellyfinWakeTarget> = msg_send![JellyfinWakeTarget::class(), alloc];
+        let target: Allocated<CozyfinWakeTarget> = msg_send![CozyfinWakeTarget::class(), alloc];
         let target = target.set_ivars(WakeIvars { window, failures });
-        let target: Retained<JellyfinWakeTarget> = msg_send![super(target), init];
+        let target: Retained<CozyfinWakeTarget> = msg_send![super(target), init];
 
         let sel_restart = sel!(displayLinkNeedsRestart:);
 
@@ -727,7 +727,7 @@ impl PlayerWindow {
     pub(crate) fn attach(
         self: &Arc<Self>,
         playback: &CoordinatorHandle,
-        router: Arc<jfn_input::Router>,
+        router: Arc<cozyfin_input::Router>,
         cursor: Arc<Mutex<Cursor>>,
         failures: &CallbackFailures,
     ) -> Result<(), PlatformInitError> {
@@ -847,7 +847,7 @@ impl PlayerWindow {
             apply_theme_color_to_window(window, K_BG_COLOR)
                 .map_err(|error| PlatformInitError::backend("macOS window background", error))?;
 
-            let input_view = jfn_input_macos_create_view(router, cursor, failures.clone())
+            let input_view = cozyfin_input_macos_create_view(router, cursor, failures.clone())
                 .ok_or_else(|| {
                     PlatformInitError::backend("macOS input view", "AppKit created no view")
                 })?;
@@ -900,7 +900,7 @@ impl PlayerWindow {
 }
 
 // =====================================================================
-// macos_early_init — install JellyfinApplication as the NSApp instance,
+// macos_early_init — install CozyfinApplication as the NSApp instance,
 // set the activation policy, build the App + Edit menu bar.
 // =====================================================================
 
@@ -908,23 +908,23 @@ impl PlayerWindow {
 /// About menu item's and the application delegate. Kept for the process
 /// lifetime by the platform.
 pub(crate) struct ApplicationTargets {
-    _about: Retained<JellyfinAppMenuTarget>,
-    _lifecycle: Retained<JellyfinLifecycleObserver>,
+    _about: Retained<CozyfinAppMenuTarget>,
+    _lifecycle: Retained<CozyfinLifecycleObserver>,
 }
 
 /// `None` in a CEF subprocess, which has no menu and follows no lifecycle.
 pub(crate) fn macos_early_init(
     playback: &CoordinatorHandle,
-    router: &Arc<jfn_input::Router>,
+    router: &Arc<cozyfin_input::Router>,
     open_about: &Arc<dyn Fn() + Send + Sync>,
     failures: &CallbackFailures,
 ) -> Result<Option<ApplicationTargets>, PlatformInitError> {
     unsafe {
         // Attach CefAppProtocol to our subclass before -sharedApplication
         // is called so CEF's runtime conforms-to check passes.
-        attach_cef_app_protocol(JellyfinApplication::class())?;
+        attach_cef_app_protocol(CozyfinApplication::class())?;
 
-        let app_obj: *mut AnyObject = msg_send![JellyfinApplication::class(), sharedApplication];
+        let app_obj: *mut AnyObject = msg_send![CozyfinApplication::class(), sharedApplication];
 
         // Install Apple-event reopen handler (Dock click etc.).
         let ae_mgr: *mut AnyObject =
@@ -942,7 +942,7 @@ pub(crate) fn macos_early_init(
         ];
 
         // Subprocesses (GPU, renderer): hide from Dock and skip menu setup.
-        let subproc = std::env::var_os("JELLYFIN_CEF_SUBPROCESS").is_some();
+        let subproc = std::env::var_os("COZYFIN_CEF_SUBPROCESS").is_some();
         if subproc {
             set_activation_policy(app_obj, NSApplicationActivationPolicy::Prohibited);
             return Ok(None);
@@ -961,9 +961,9 @@ pub(crate) fn macos_early_init(
             let _: () = msg_send![defaults, setBool: true, forKey: ns];
         }
 
-        let mt: Allocated<JellyfinAppMenuTarget> = msg_send![JellyfinAppMenuTarget::class(), alloc];
+        let mt: Allocated<CozyfinAppMenuTarget> = msg_send![CozyfinAppMenuTarget::class(), alloc];
         let mt = mt.set_ivars(Arc::clone(open_about));
-        let mt: Retained<JellyfinAppMenuTarget> = msg_send![super(mt), init];
+        let mt: Retained<CozyfinAppMenuTarget> = msg_send![super(mt), init];
 
         // Subscribe to NSApplication hide/unhide and NSWorkspace sleep/wake
         // so the manager FSM can drive CEF visibility on lifecycle changes.
@@ -988,7 +988,7 @@ pub(crate) fn macos_early_init(
 
         add_menu_item(
             app_menu,
-            "About Jellium Desktop",
+            "About Cozyfin Desktop",
             sel!(showAbout:),
             "",
             Some(&mt),
@@ -997,7 +997,7 @@ pub(crate) fn macos_early_init(
         add_separator(app_menu);
         add_menu_item(
             app_menu,
-            "Hide Jellium Desktop",
+            "Hide Cozyfin Desktop",
             sel!(hide:),
             "h",
             None,

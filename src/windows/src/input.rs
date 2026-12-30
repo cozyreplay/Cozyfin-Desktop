@@ -1,5 +1,5 @@
 //! Windows input: the host window's keyboard, mouse and focus messages,
-//! translated into the platform-agnostic [`jfn_input::Router`] dispatches.
+//! translated into the platform-agnostic [`cozyfin_input::Router`] dispatches.
 //!
 //! [`on_message`] runs inside the host window's WndProc on the window thread
 //! (`crate::host_window`). mpv's embedded VO child is disabled, so Win32
@@ -34,18 +34,18 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::PCWSTR;
 
-use jfn_input::buttons::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
-use jfn_platform_abi::cursor::CursorShape;
-use jfn_platform_abi::event_flags::{
+use cozyfin_input::buttons::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
+use cozyfin_platform_abi::cursor::CursorShape;
+use cozyfin_platform_abi::event_flags::{
     EVENTFLAG_ALT_DOWN, EVENTFLAG_CAPS_LOCK_ON, EVENTFLAG_CONTROL_DOWN, EVENTFLAG_IS_KEY_PAD,
     EVENTFLAG_IS_LEFT, EVENTFLAG_IS_RIGHT, EVENTFLAG_LEFT_MOUSE_BUTTON,
     EVENTFLAG_MIDDLE_MOUSE_BUTTON, EVENTFLAG_NUM_LOCK_ON, EVENTFLAG_RIGHT_MOUSE_BUTTON,
     EVENTFLAG_SHIFT_DOWN,
 };
-use jfn_platform_abi::{LogicalPoint, PhysicalPoint, WindowExtent, WindowStateError};
+use cozyfin_platform_abi::{LogicalPoint, PhysicalPoint, WindowExtent, WindowStateError};
 
-use jfn_input::HistoryDirection;
-use jfn_input::key::{KeyReport, PhysicalKey};
+use cozyfin_input::HistoryDirection;
+use cozyfin_input::key::{KeyReport, PhysicalKey};
 
 use crate::host_window::{WindowThreadError, WindowThreadState};
 
@@ -96,7 +96,7 @@ fn logical_char(vk: u16) -> Option<char> {
     let mapped = unsafe { MapVirtualKeyW(u32::from(vk), MAPVK_VK_TO_CHAR) };
     // The high bit marks a dead key; the character it names is still the one
     // the key produces.
-    jfn_input::key::logical_char(mapped & 0x7fff_ffff)
+    cozyfin_input::key::logical_char(mapped & 0x7fff_ffff)
 }
 
 /// Whether the host window's top-level ancestor is the foreground window.
@@ -262,8 +262,8 @@ fn view_point(state: &WindowThreadState, x: i32, y: i32) -> Result<LogicalPoint,
     crate::scale::view_point(state.extent(), PhysicalPoint { x, y })
 }
 
-fn window_point(p: LogicalPoint) -> jfn_platform_abi::WindowPoint {
-    jfn_platform_abi::WindowPoint::from_window(f64::from(p.x), f64::from(p.y))
+fn window_point(p: LogicalPoint) -> cozyfin_platform_abi::WindowPoint {
+    cozyfin_platform_abi::WindowPoint::from_window(f64::from(p.x), f64::from(p.y))
 }
 
 #[derive(Debug, thiserror::Error)]

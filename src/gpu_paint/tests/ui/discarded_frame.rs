@@ -1,6 +1,6 @@
 #![deny(warnings)]
 
-fn discards_the_frame(swapchain: &mut jfn_gpu_paint::Swapchain) {
+fn discards_the_frame(swapchain: &mut cozyfin_gpu_paint::Swapchain) {
     swapchain.acquire();
 }
 

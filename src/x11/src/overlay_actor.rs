@@ -14,9 +14,11 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
-use jfn_gpu_paint::{FrameSize as PhysicalSize, Pixels, PresentFailed, SharedTexture, SurfaceLost};
-use jfn_platform_abi::{DetachError, FrameRetry, FrameSource, JfnRect};
-use jfn_playback::Shutdown;
+use cozyfin_gpu_paint::{
+    FrameSize as PhysicalSize, Pixels, PresentFailed, SharedTexture, SurfaceLost,
+};
+use cozyfin_platform_abi::{CozyfinRect, DetachError, FrameRetry, FrameSource};
+use cozyfin_playback::Shutdown;
 use parking_lot::Mutex;
 use tokio::sync::Notify;
 use x11rb::connection::Connection;
@@ -53,7 +55,7 @@ pub enum OverlayError {
 enum PendingFrame {
     Pixels {
         pixels: Vec<u8>,
-        dirty: Vec<JfnRect>,
+        dirty: Vec<CozyfinRect>,
         width: i32,
         height: i32,
         stride: usize,
@@ -122,7 +124,7 @@ impl OverlayActor {
     /// `gpu` is the process's GPU device; the worker builds this overlay's
     /// painter on it.
     pub(crate) fn new(
-        gpu: Arc<jfn_gpu_paint::Surfaces>,
+        gpu: Arc<cozyfin_gpu_paint::Surfaces>,
         paint: Arc<PaintServices>,
         shutdown: Shutdown,
     ) -> std::io::Result<Self> {
@@ -140,7 +142,7 @@ impl OverlayActor {
         // The runtime is built and dropped on the worker, so no caller's context
         // ever drops it.
         let thread = thread::Builder::new()
-            .name("jfn-x11-overlay".into())
+            .name("cozyfin-x11-overlay".into())
             .spawn(move || {
                 overlay_thread_body(&worker_shared, &gpu, &paint)
                     .inspect_err(|_| shutdown.request())
@@ -169,7 +171,7 @@ impl OverlayActor {
     /// `pixels` must cover `width * height` BGRA (the caller checked it).
     pub(crate) fn present_software(
         &self,
-        dirty: &[JfnRect],
+        dirty: &[CozyfinRect],
         pixels: &[u8],
         width: i32,
         height: i32,
@@ -231,7 +233,7 @@ struct ShmState {
 }
 
 enum Backend {
-    Gpu(Option<Box<jfn_gpu_paint::Surface>>),
+    Gpu(Option<Box<cozyfin_gpu_paint::Surface>>),
     Shm(ShmState),
 }
 
@@ -244,7 +246,7 @@ enum Outcome {
 
 fn overlay_thread_body(
     shared: &Shared,
-    gpu: &Arc<jfn_gpu_paint::Surfaces>,
+    gpu: &Arc<cozyfin_gpu_paint::Surfaces>,
     paint: &PaintServices,
 ) -> Result<(), OverlayError> {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -262,7 +264,7 @@ fn overlay_thread_body(
 
 async fn present_until_shutdown(
     shared: &Shared,
-    gpu: &Arc<jfn_gpu_paint::Surfaces>,
+    gpu: &Arc<cozyfin_gpu_paint::Surfaces>,
     paint: &PaintServices,
     backend: &mut Backend,
 ) -> Result<(), OverlayError> {
@@ -316,7 +318,7 @@ async fn present_until_shutdown(
                 retry.defer(
                     frame,
                     source,
-                    jfn_gpu_paint::Deferred::new(gpu.refresh()).retry_at(),
+                    cozyfin_gpu_paint::Deferred::new(gpu.refresh()).retry_at(),
                 );
             }
             continue;
@@ -334,7 +336,7 @@ async fn present_until_shutdown(
 
 fn present_frame(
     backend: &mut Backend,
-    gpu: &Arc<jfn_gpu_paint::Surfaces>,
+    gpu: &Arc<cozyfin_gpu_paint::Surfaces>,
     paint: &PaintServices,
     window: xproto::Window,
     gc: xproto::Gcontext,
@@ -362,8 +364,8 @@ enum Gpu {
 }
 
 fn present_gpu(
-    painter: &mut Option<Box<jfn_gpu_paint::Surface>>,
-    gpu: &Arc<jfn_gpu_paint::Surfaces>,
+    painter: &mut Option<Box<cozyfin_gpu_paint::Surface>>,
+    gpu: &Arc<cozyfin_gpu_paint::Surfaces>,
     paint: &PaintServices,
     window: xproto::Window,
     target_size: (u32, u32),
@@ -439,7 +441,7 @@ fn present_shm(
     let dst_stride = (width as usize) * 4;
     let dst = buf.pixels_mut();
     for rect in &dirty {
-        let Some(JfnRect {
+        let Some(CozyfinRect {
             x: rx,
             y: ry,
             w: rw,

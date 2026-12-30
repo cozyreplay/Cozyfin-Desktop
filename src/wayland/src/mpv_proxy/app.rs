@@ -171,7 +171,7 @@ async fn serve_app_state(
     tx: oneshot::Sender<AppStartup>,
     upstream: Option<String>,
 ) -> Result<(), ProxyError> {
-    let mut builder = State::builder(Baseline::ALL_OF_THEM).with_log_prefix("jfn-app");
+    let mut builder = State::builder(Baseline::ALL_OF_THEM).with_log_prefix("cozyfin-app");
     if let Some(name) = &upstream {
         builder = builder.with_server_display_name(name);
     }

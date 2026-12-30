@@ -11,7 +11,7 @@
 //! answered verbatim by the sink's property getters. Change detection runs
 //! over the emitted property values, not over these fields.
 
-use jfn_playback::PlaybackPhase;
+use cozyfin_playback::PlaybackPhase;
 
 #[repr(u8)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

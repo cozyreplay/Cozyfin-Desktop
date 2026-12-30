@@ -92,10 +92,15 @@ impl Surfaces {
         let instance = build_instance();
         let adapters = usable_adapters(&instance).await;
         let chosen = match display {
-            DisplayServer::X11 => on_render_node(
-                &adapters,
-                crate::egl::x11_render_node().map_err(Kind::RenderNode)?,
-            )?,
+            DisplayServer::X11 => match crate::egl::x11_render_node() {
+                Ok(node) => on_render_node(&adapters, node)?,
+                // The device still presents uploaded pixels; only importing
+                // shared buffers needs the display's own card.
+                Err(e) => {
+                    tracing::warn!("the X display's render node is unknown: {e}");
+                    best_ranked(&adapters).map(|adapter| (adapter, false))
+                }
+            },
             DisplayServer::Wayland => best_ranked(&adapters).map(|adapter| (adapter, true)),
         };
         Self::on_adapter(instance, chosen, refresh, on_failure).await
@@ -247,12 +252,12 @@ struct Pipelines {
 
 fn build_pipelines(device: &wgpu::Device) -> Pipelines {
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("jfn_gpu_paint overlay"),
+        label: Some("cozyfin_gpu_paint overlay"),
         source: wgpu::ShaderSource::Wgsl(include_str!("shaders/overlay.wgsl").into()),
     });
 
     let bind_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-        label: Some("jfn_gpu_paint bgl"),
+        label: Some("cozyfin_gpu_paint bgl"),
         entries: &[
             wgpu::BindGroupLayoutEntry {
                 binding: 0,
@@ -274,7 +279,7 @@ fn build_pipelines(device: &wgpu::Device) -> Pipelines {
     });
 
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("jfn_gpu_paint pl"),
+        label: Some("cozyfin_gpu_paint pl"),
         bind_group_layouts: &[Some(&bind_layout)],
         immediate_size: 0,
     });
@@ -285,7 +290,7 @@ fn build_pipelines(device: &wgpu::Device) -> Pipelines {
 
     // Nearest, no anisotropy — 1:1 sampling, never stretch.
     let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-        label: Some("jfn_gpu_paint sampler"),
+        label: Some("cozyfin_gpu_paint sampler"),
         address_mode_u: wgpu::AddressMode::ClampToEdge,
         address_mode_v: wgpu::AddressMode::ClampToEdge,
         address_mode_w: wgpu::AddressMode::ClampToEdge,
@@ -310,7 +315,7 @@ fn build_pipeline(
     fragment_entry: &str,
 ) -> wgpu::RenderPipeline {
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("jfn_gpu_paint pipeline"),
+        label: Some("cozyfin_gpu_paint pipeline"),
         layout: Some(layout),
         vertex: wgpu::VertexState {
             module: shader,

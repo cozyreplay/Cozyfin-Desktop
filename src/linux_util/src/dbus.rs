@@ -1,5 +1,5 @@
-use jfn_platform_abi::{DetachError, IdleInhibitLevel};
-use jfn_playback::PlaybackEvent;
+use cozyfin_platform_abi::{DetachError, IdleInhibitLevel};
+use cozyfin_playback::PlaybackEvent;
 use parking_lot::Mutex;
 use tokio::runtime::Handle;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};

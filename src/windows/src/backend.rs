@@ -25,13 +25,13 @@ use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecut
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{PCWSTR, w};
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     DetachError, DisplayBackend, LocalBoxFuture, PaintFrame, Platform, PlatformError,
     PlatformInitError, Presented, Visibility, VisibilityCommit, WindowDecorations,
 };
 
-use jfn_playback::Shutdown;
-use jfn_playback::sink_core::RunningSink;
+use cozyfin_playback::Shutdown;
+use cozyfin_playback::sink_core::RunningSink;
 
 use crate::host_window::{Command, HostWindow};
 use crate::platform::win_clamp_window_geometry;
@@ -246,14 +246,14 @@ fn win_shell_open(target: &OsStr) -> windows::core::Result<()> {
     unsafe { ShellExecuteExW(&mut info) }
 }
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     IdleInhibitLevel, MenuDelivery, MenuKind, OnText, PlacedGeometry, SurfaceHandle,
     WindowGeometry, WindowPlacement, WindowPos,
 };
 
-/// SMTC-backed [`jfn_platform_abi::MediaSink`], bound to the host window.
-impl jfn_platform_abi::MediaSink for HostWindow {
-    fn start(&self, _instance: &jfn_platform_abi::Instance) -> Result<(), PlatformError> {
+/// SMTC-backed [`cozyfin_platform_abi::MediaSink`], bound to the host window.
+impl cozyfin_platform_abi::MediaSink for HostWindow {
+    fn start(&self, _instance: &cozyfin_platform_abi::Instance) -> Result<(), PlatformError> {
         let hwnd = self
             .hwnd()
             .map_err(|e| PlatformError::new("media session", e))?;
@@ -272,7 +272,7 @@ pub struct WindowsPlatform {
     /// The app's top-level window; every window-facing trait object this
     /// platform hands out borrows it.
     window: HostWindow,
-    main_thread: jfn_platform_abi::MainThreadPark,
+    main_thread: cozyfin_platform_abi::MainThreadPark,
 }
 
 impl Platform for WindowsPlatform {
@@ -294,13 +294,13 @@ impl Platform for WindowsPlatform {
 
     fn init<'a>(
         &'a self,
-        _access: &'a jfn_platform_abi::LifecycleAccess,
+        _access: &'a cozyfin_platform_abi::LifecycleAccess,
         rt: &'a tokio::runtime::Handle,
-        gpu: std::sync::Arc<jfn_gpu_paint::Surfaces>,
+        gpu: std::sync::Arc<cozyfin_gpu_paint::Surfaces>,
         _mpv: *mut c_void,
-    ) -> LocalBoxFuture<'a, Result<(), jfn_platform_abi::PlatformInitError>> {
+    ) -> LocalBoxFuture<'a, Result<(), cozyfin_platform_abi::PlatformInitError>> {
         Box::pin(async move {
-            use jfn_platform_abi::PlatformInitError as Error;
+            use cozyfin_platform_abi::PlatformInitError as Error;
             let hwnd = self
                 .window
                 .hwnd()
@@ -316,8 +316,8 @@ impl Platform for WindowsPlatform {
 
     fn cleanup<'a>(
         &'a self,
-        _access: &'a jfn_platform_abi::LifecycleAccess,
-    ) -> LocalBoxFuture<'a, Result<(), jfn_platform_abi::DetachError>> {
+        _access: &'a cozyfin_platform_abi::LifecycleAccess,
+    ) -> LocalBoxFuture<'a, Result<(), cozyfin_platform_abi::DetachError>> {
         Box::pin(async {
             let caption = self.window.stop_caption().await;
             self.window.stop_notifier();
@@ -329,13 +329,13 @@ impl Platform for WindowsPlatform {
     // mpv has terminated, so its VO child is gone; the host window goes last
     fn post_window_cleanup(
         &self,
-        _access: &jfn_platform_abi::LifecycleAccess,
-    ) -> Result<(), jfn_platform_abi::HostReleaseError> {
+        _access: &cozyfin_platform_abi::LifecycleAccess,
+    ) -> Result<(), cozyfin_platform_abi::HostReleaseError> {
         self.window.destroy()
     }
 
-    fn window_decoration_options(&self) -> jfn_platform_abi::DecorationOptions {
-        jfn_platform_abi::DecorationOptions::all()
+    fn window_decoration_options(&self) -> cozyfin_platform_abi::DecorationOptions {
+        cozyfin_platform_abi::DecorationOptions::all()
     }
 
     // the decorations setting has no effect here
@@ -344,8 +344,8 @@ impl Platform for WindowsPlatform {
     }
 
     // DWM draws the titlebar; the app draws none
-    fn effective_decorations(&self) -> jfn_platform_abi::EffectiveDecorations {
-        jfn_platform_abi::EffectiveDecorations::ServerSide
+    fn effective_decorations(&self) -> cozyfin_platform_abi::EffectiveDecorations {
+        cozyfin_platform_abi::EffectiveDecorations::ServerSide
     }
 
     // CEF runs hardware-accelerated on Windows
@@ -361,15 +361,19 @@ impl Platform for WindowsPlatform {
         true
     }
 
-    fn alloc_web_overlay(&self) -> Result<SurfaceHandle, jfn_platform_abi::AllocError> {
-        self.window.renderer.alloc(jfn_platform_abi::Overlay::Web)
+    fn alloc_web_overlay(&self) -> Result<SurfaceHandle, cozyfin_platform_abi::AllocError> {
+        self.window
+            .renderer
+            .alloc(cozyfin_platform_abi::Overlay::Web)
     }
 
-    fn alloc_shell_overlay(&self) -> Result<SurfaceHandle, jfn_platform_abi::AllocError> {
-        self.window.renderer.alloc(jfn_platform_abi::Overlay::Shell)
+    fn alloc_shell_overlay(&self) -> Result<SurfaceHandle, cozyfin_platform_abi::AllocError> {
+        self.window
+            .renderer
+            .alloc(cozyfin_platform_abi::Overlay::Shell)
     }
 
-    fn free_surface(&self, s: SurfaceHandle) -> Result<(), jfn_platform_abi::DetachError> {
+    fn free_surface(&self, s: SurfaceHandle) -> Result<(), cozyfin_platform_abi::DetachError> {
         self.window.renderer.free(s)
     }
 
@@ -383,11 +387,14 @@ impl Platform for WindowsPlatform {
             .present(s, crate::render::Part::Content, frame)
     }
 
-    fn surface_resize(&self, s: SurfaceHandle, size: jfn_platform_abi::SurfaceSize) {
+    fn surface_resize(&self, s: SurfaceHandle, size: cozyfin_platform_abi::SurfaceSize) {
         self.window.renderer.resize(s, size);
     }
 
-    fn surface_window_target(&self, s: SurfaceHandle) -> Option<jfn_platform_abi::WindowTarget> {
+    fn surface_window_target(
+        &self,
+        s: SurfaceHandle,
+    ) -> Option<cozyfin_platform_abi::WindowTarget> {
         self.window.renderer.window_target(s)
     }
 
@@ -405,25 +412,25 @@ impl Platform for WindowsPlatform {
         }
     }
 
-    fn osr_popup_surface(&self) -> &dyn jfn_platform_abi::OsrPopupSurface {
+    fn osr_popup_surface(&self) -> &dyn cozyfin_platform_abi::OsrPopupSurface {
         &self.window
     }
 
-    fn mpv_host(&self) -> &dyn jfn_platform_abi::MpvHost {
+    fn mpv_host(&self) -> &dyn cozyfin_platform_abi::MpvHost {
         &self.window
     }
 
-    fn media_session(&self) -> &dyn jfn_platform_abi::MediaSink {
+    fn media_session(&self) -> &dyn cozyfin_platform_abi::MediaSink {
         &self.window
     }
 
-    fn cef_paths(&self) -> std::io::Result<jfn_platform_abi::CefPaths> {
+    fn cef_paths(&self) -> std::io::Result<cozyfin_platform_abi::CefPaths> {
         let exe = std::env::current_exe().and_then(std::fs::canonicalize)?;
         let dir = exe
             .parent()
             .ok_or_else(|| std::io::Error::other("the executable path has no parent"))?
             .to_path_buf();
-        Ok(jfn_platform_abi::CefPaths {
+        Ok(cozyfin_platform_abi::CefPaths {
             browser_subprocess_path: Some(exe),
             resources_dir_path: Some(dir.clone()),
             locales_dir_path: Some(dir.join("locales")),
@@ -444,45 +451,45 @@ impl Platform for WindowsPlatform {
     }
 
     // the window thread settles the size; nothing here gates a frame
-    fn resize_gate(&self) -> Option<&dyn jfn_platform_abi::ResizeGate> {
+    fn resize_gate(&self) -> Option<&dyn cozyfin_platform_abi::ResizeGate> {
         None
     }
 
     // DWM draws the titlebar
-    fn titlebar_controls(&self) -> Option<&dyn jfn_platform_abi::TitlebarControls> {
+    fn titlebar_controls(&self) -> Option<&dyn cozyfin_platform_abi::TitlebarControls> {
         None
     }
 
-    fn scale(&self) -> Result<jfn_platform_abi::Scale, jfn_platform_abi::WindowStateError> {
+    fn scale(&self) -> Result<cozyfin_platform_abi::Scale, cozyfin_platform_abi::WindowStateError> {
         self.window.scale()
     }
 
     fn display_scale(
         &self,
         at: Option<WindowPos>,
-    ) -> Result<jfn_platform_abi::Scale, PlatformError> {
+    ) -> Result<cozyfin_platform_abi::Scale, PlatformError> {
         crate::scale::display_scale(at).map_err(|e| PlatformError::new("system scale", e))
     }
 
     // the app creates the HWND; the Win32 sample of it is its live geometry
-    fn window_owner(&self) -> jfn_platform_abi::WindowOwner<'_> {
-        jfn_platform_abi::WindowOwner::App(&self.window)
+    fn window_owner(&self) -> cozyfin_platform_abi::WindowOwner<'_> {
+        cozyfin_platform_abi::WindowOwner::App(&self.window)
     }
 
     fn window_position(
         &self,
-    ) -> Result<Option<WindowPlacement>, jfn_platform_abi::WindowStateError> {
+    ) -> Result<Option<WindowPlacement>, cozyfin_platform_abi::WindowStateError> {
         Ok(Some(self.window.sample()?.placement))
     }
 
     fn clamp_window_geometry(
         &self,
         g: &WindowGeometry,
-    ) -> Result<PlacedGeometry, jfn_platform_abi::geometry::ClampError> {
+    ) -> Result<PlacedGeometry, cozyfin_platform_abi::geometry::ClampError> {
         win_clamp_window_geometry(g)
     }
 
-    fn run_main_loop(&self) -> jfn_platform_abi::LocalBoxFuture<'_, ()> {
+    fn run_main_loop(&self) -> cozyfin_platform_abi::LocalBoxFuture<'_, ()> {
         Box::pin(self.main_thread.released())
     }
 
@@ -496,7 +503,7 @@ impl Platform for WindowsPlatform {
 
     fn set_cursor(
         &self,
-        shape: jfn_platform_abi::cursor::CursorShape,
+        shape: cozyfin_platform_abi::cursor::CursorShape,
     ) -> Result<(), PlatformError> {
         self.window
             .post(Command::SetCursor(shape))
@@ -510,7 +517,7 @@ impl Platform for WindowsPlatform {
     fn follow_theme_color(
         &self,
         rt: &tokio::runtime::Handle,
-        theme_color: tokio::sync::watch::Receiver<jfn_color::Rgb>,
+        theme_color: tokio::sync::watch::Receiver<cozyfin_color::Rgb>,
     ) -> Result<(), PlatformError> {
         self.window
             .follow_theme_color(rt, theme_color)
@@ -548,11 +555,11 @@ impl Platform for WindowsPlatform {
 }
 
 pub fn make_windows_platform(
-    playback: jfn_playback::CoordinatorHandle,
-    router: std::sync::Arc<jfn_input::Router>,
+    playback: cozyfin_playback::CoordinatorHandle,
+    router: std::sync::Arc<cozyfin_input::Router>,
 ) -> Box<dyn Platform> {
     Box::new(WindowsPlatform {
         window: HostWindow::new(playback, router),
-        main_thread: jfn_platform_abi::MainThreadPark::default(),
+        main_thread: cozyfin_platform_abi::MainThreadPark::default(),
     })
 }

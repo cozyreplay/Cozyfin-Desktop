@@ -1,18 +1,18 @@
 [package]
-name = "jfn-mpv"
+name = "cozyfin-mpv"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_mpv"
+name = "cozyfin_mpv"
 crate-type = ["rlib"]
 path = "src/lib.rs"
 
 [dependencies]
 parking_lot.workspace = true
-jfn-color = { path = "../color" }
+cozyfin-color = { path = "../color" }
 thiserror.workspace = true
 tokio = { workspace = true, features = ["sync"] }
 tracing.workspace = true

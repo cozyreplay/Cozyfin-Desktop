@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::{self, JoinHandle};
 
-use jfn_color::Rgb;
+use cozyfin_color::Rgb;
 use parking_lot::Mutex;
 use tokio::io::Interest;
 use tokio::io::unix::AsyncFd;
@@ -49,12 +49,13 @@ use wayland_protocols_plasma::server_decoration_palette::client::{
     org_kde_kwin_server_decoration_palette_manager::OrgKdeKwinServerDecorationPaletteManager,
 };
 
-use jfn_platform_abi::{DetachError, EffectiveDecorations, PlatformError, WindowDecorations};
-use jfn_playback::Shutdown;
-use jfn_playback::lifecycle::LifecycleEvent;
+use cozyfin_platform_abi::{DetachError, EffectiveDecorations, PlatformError, WindowDecorations};
+use cozyfin_playback::Shutdown;
+use cozyfin_playback::lifecycle::LifecycleEvent;
 
 use crate::app_conn::AppDisplayError;
 use crate::input::SeatShared;
+use crate::input::{BytesWaiting, bytes_waiting};
 use crate::runtime::WlRuntime;
 use crate::scale_probe::ScaleProbeError;
 use crate::window_state::{PublishError, WindowSize};
@@ -103,8 +104,8 @@ pub enum RootError {
     ConfiguredExtent(#[source] std::num::TryFromIntError),
 }
 
-const APP_ID: &str = "net.nullsum.JelliumDesktop";
-const TITLE: &str = "Jellium Desktop";
+const APP_ID: &str = "io.github.cozyreplay.CozyfinDesktop";
+const TITLE: &str = "Cozyfin Desktop";
 
 // Background behind the video/overlay, matching kBgColor (0x101010).
 const BG: [u8; 3] = [0x10, 0x10, 0x10];
@@ -1018,19 +1019,17 @@ async fn drive(
                 state.set_theme_color(color)?;
             }
             ready = fd.readable() => {
-                let mut ready = ready?;
+                match bytes_waiting(&mut ready?)? {
+                    BytesWaiting::Yes => {}
+                    BytesWaiting::No => {
+                        drop(guard);
+                        continue;
+                    }
+                }
                 match guard.read() {
                     Ok(_) => {}
-                    // Another reader on the shared display got there first.
                     Err(WaylandError::Io(e)) if e.kind() == std::io::ErrorKind::WouldBlock => {}
                     Err(e) => return Err(e.into()),
-                }
-                // tokio reports readiness once per arrival, so it is cleared
-                // only once the socket is seen empty.
-                if let Ok(Err(e)) =
-                    ready.try_io(|fd| crate::input::socket_pending(fd.get_ref()))
-                {
-                    return Err(e.into());
                 }
                 dispatch_queued(queue, state)?;
             }
@@ -1112,11 +1111,11 @@ impl RootState {
                     .map(|m| m.refresh_rate)
             })
             .filter(|mhz| *mhz > 0)
-            && let Some(rate) = jfn_gpu_paint::RefreshRate::from_millihertz(refresh)
+            && let Some(rate) = cozyfin_gpu_paint::RefreshRate::from_millihertz(refresh)
         {
             self.rt
                 .refresh()
-                .report(jfn_gpu_paint::RefreshSource::OutputMode, rate);
+                .report(cozyfin_gpu_paint::RefreshSource::OutputMode, rate);
         }
     }
 }

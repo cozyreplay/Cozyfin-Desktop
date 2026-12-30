@@ -1,12 +1,12 @@
 [package]
-name = "jfn-jellyfin"
+name = "cozyfin-jellyfin"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_jellyfin"
+name = "cozyfin_jellyfin"
 crate-type = ["rlib"]
 
 [dependencies]

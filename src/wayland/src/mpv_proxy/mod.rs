@@ -23,8 +23,8 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::thread;
 
+use cozyfin_platform_abi::PlatformError;
 use error_reporter::Report;
-use jfn_platform_abi::PlatformError;
 use parking_lot::Mutex;
 use tempfile::TempDir;
 use tokio::sync::{Notify, oneshot};

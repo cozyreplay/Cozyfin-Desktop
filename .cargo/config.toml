@@ -1,2 +1,7 @@
 [alias]
 xtask = "run --quiet --manifest-path src/xtask/Cargo.toml --"
+
+# Every build shares the CEF that `cargo xtask fetch-cef` puts here. Without
+# this each `cargo test` or `cargo clippy` variant downloads its own 1.5 GB copy.
+[env]
+CEF_PATH = { value = ".cache/cef", relative = true }

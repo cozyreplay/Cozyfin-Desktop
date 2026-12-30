@@ -7,9 +7,9 @@ use parking_lot::Mutex;
 use crate::app_conn::AppConn;
 use crate::decoration_probe::{DecorationGlobals, DecorationProbeError};
 use crate::selection::Selections;
-use jfn_gpu_paint::DisplayRefresh;
-use jfn_linux_util::menu::{MenuSpawnError, SoftwareMenu};
-use jfn_playback::CoordinatorHandle;
+use cozyfin_gpu_paint::DisplayRefresh;
+use cozyfin_linux_util::menu::{MenuSpawnError, SoftwareMenu};
+use cozyfin_playback::CoordinatorHandle;
 
 use crate::input::{InputThread, SeatShared};
 use crate::mpv_proxy::ProxyShared;
@@ -20,7 +20,7 @@ use crate::wl_state::{Callbacks, DmabufRegistry, WlState};
 
 pub struct WlRuntime {
     paint_request: Option<WlPaintOverride>,
-    router: Arc<jfn_input::Router>,
+    router: Arc<cozyfin_input::Router>,
     playback: CoordinatorHandle,
     refresh: DisplayRefresh,
     decorations: OnceLock<DecorationGlobals>,
@@ -45,7 +45,7 @@ pub struct WlRuntime {
 impl WlRuntime {
     pub(crate) fn install(
         paint_request: Option<WlPaintOverride>,
-        router: Arc<jfn_input::Router>,
+        router: Arc<cozyfin_input::Router>,
         playback: CoordinatorHandle,
         refresh: DisplayRefresh,
     ) -> &'static Self {
@@ -73,7 +73,7 @@ impl WlRuntime {
         }))
     }
 
-    pub(crate) const fn router(&self) -> &Arc<jfn_input::Router> {
+    pub(crate) const fn router(&self) -> &Arc<cozyfin_input::Router> {
         &self.router
     }
 

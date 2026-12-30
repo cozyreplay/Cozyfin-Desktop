@@ -1,4 +1,4 @@
-use jfn_platform_abi::{MenuItem, MenuOutcome};
+use cozyfin_platform_abi::{MenuItem, MenuOutcome};
 
 use crate::menu::render::Layout;
 
@@ -97,7 +97,7 @@ fn choose(items: &[MenuItem], row: usize) -> Vec<MenuEffect> {
 mod tests {
     use super::*;
     use crate::menu::render::Row;
-    use jfn_platform_abi::MenuItemId;
+    use cozyfin_platform_abi::MenuItemId;
 
     fn item(id: i32) -> MenuItem {
         MenuItem::Command {

@@ -22,8 +22,8 @@ pub fn stage_mpv(out: &Path, _mpv: &mpv::Mpv, _used_external: bool, _bin: &Path)
 }
 
 pub fn install(build_dir: &Path, prefix: &Path, args: &BuildArgs) -> Result<PathBuf> {
-    let bin_src = build_dir.join("jellium-desktop");
-    let bin_dst = prefix.join("jellium-desktop");
+    let bin_src = build_dir.join("cozyfin-desktop");
+    let bin_dst = prefix.join("cozyfin-desktop");
     xfs::copy_executable(&bin_src, &bin_dst)?;
 
     if args.cef_path.is_none() {

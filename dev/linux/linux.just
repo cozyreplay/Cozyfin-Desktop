@@ -16,7 +16,7 @@ build: linux_common::deps
 [group('run')]
 [linux]
 run *args: build
-    build/jellium-desktop {{args}}
+    build/cozyfin-desktop {{args}}
 
 # Run the app inside a nested niri session (stdio stays on this terminal)
 [group('run')]
@@ -36,7 +36,14 @@ run-hyprland *args:
 [group('run')]
 [linux]
 run-cage *args: build
-    cage -- build/jellium-desktop {{args}}
+    cage -- build/cozyfin-desktop {{args}}
+
+# Add the launcher entry and icon for this checkout's build. The desktop takes
+# the window and taskbar icon from them.
+[group('run')]
+[linux]
+install-desktop:
+    dev/linux/install-desktop.sh
 
 [group('package')]
 mod appimage 'appimage/appimage.just'

@@ -824,7 +824,7 @@ where
 }
 
 // =====================================================================
-// Redacting MakeWriter — runs `jfn_log_redact::censor` on each event's
+// Redacting MakeWriter — runs `cozyfin_log_redact::censor` on each event's
 // bytes before they reach the underlying non-blocking writer.
 // =====================================================================
 

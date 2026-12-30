@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Cozyfin Desktop
+Comment=Desktop client for Jellyfin, based on Jellium Desktop
+Exec=cozyfin-desktop
+Icon=io.github.cozyreplay.CozyfinDesktop
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;Player;TV;
+StartupWMClass=io.github.cozyreplay.CozyfinDesktop

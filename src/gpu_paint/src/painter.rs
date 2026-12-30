@@ -500,7 +500,7 @@ impl Surface {
         // over it is reusable too; anything else must be rebound.
         let bind_group = match std::mem::replace(&mut self.shared_binding, SharedBinding::Unbound) {
             SharedBinding::LastFrame(bind_group) if imported.reused => bind_group,
-            _ => bind_texture(&self.ctx, "jfn_gpu_paint shared bg", &imported.texture),
+            _ => bind_texture(&self.ctx, "cozyfin_gpu_paint shared bg", &imported.texture),
         };
         let result = self.draw_and_present(&bind_group, imported.acquire, viewport, on_present);
         self.shared_binding = SharedBinding::LastFrame(bind_group);
@@ -521,7 +521,7 @@ impl Surface {
 
     fn new_upload(&self, w: u32, h: u32) -> UploadTexture {
         let tex = self.ctx.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("jfn_gpu_paint upload"),
+            label: Some("cozyfin_gpu_paint upload"),
             size: wgpu::Extent3d {
                 width: w,
                 height: h,
@@ -534,7 +534,7 @@ impl Surface {
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
         });
-        let bind_group = bind_texture(&self.ctx, "jfn_gpu_paint bg", &tex);
+        let bind_group = bind_texture(&self.ctx, "cozyfin_gpu_paint bg", &tex);
         UploadTexture {
             tex,
             bind_group,
@@ -615,7 +615,7 @@ impl Surface {
                 self.ctx
                     .device
                     .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                        label: Some("jfn_gpu_paint shared acquire enc"),
+                        label: Some("cozyfin_gpu_paint shared acquire enc"),
                     });
             crate::shared::acquire_barrier(&self.ctx.device, &mut acquire_encoder, image)?;
             self.ctx
@@ -627,11 +627,11 @@ impl Surface {
             .ctx
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                label: Some("jfn_gpu_paint enc"),
+                label: Some("cozyfin_gpu_paint enc"),
             });
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("jfn_gpu_paint pass"),
+                label: Some("cozyfin_gpu_paint pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &view,
                     depth_slice: None,

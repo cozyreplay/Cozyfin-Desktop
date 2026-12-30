@@ -9,7 +9,7 @@ use std::cell::{Cell, RefCell};
 use std::ffi::{OsStr, c_int};
 use std::os::windows::ffi::OsStrExt;
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     MenuHandle, MenuHideError, MenuHost, MenuItem, MenuItemId, MenuOpenError, MenuOutcome,
     MenuRequest, MenuSelection, MenuShutdownError, Unrepresentable, WindowStateError,
     menu_has_selectable,

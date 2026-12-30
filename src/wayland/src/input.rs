@@ -44,18 +44,18 @@ use wayland_client::protocol::{wl_keyboard, wl_output, wl_pointer, wl_seat, wl_s
 use wayland_client::{Connection, Dispatch, DispatchError, EventQueue, Proxy, QueueHandle};
 use xkbcommon::xkb;
 
-use jfn_input::buttons::{BTN_BACK, BTN_EXTRA, BTN_FORWARD, BTN_SIDE};
-use jfn_input::{HistoryDirection, PointerFocus, Router, TouchPhase};
-use jfn_platform_abi::event_flags::{
+use cozyfin_input::buttons::{BTN_BACK, BTN_EXTRA, BTN_FORWARD, BTN_SIDE};
+use cozyfin_input::{HistoryDirection, PointerFocus, Router, TouchPhase};
+use cozyfin_platform_abi::event_flags::{
     EVENTFLAG_ALT_DOWN, EVENTFLAG_CONTROL_DOWN, EVENTFLAG_SHIFT_DOWN,
 };
-use jfn_platform_abi::{DetachError, WindowPoint};
+use cozyfin_platform_abi::{DetachError, WindowPoint};
 
 use crate::runtime::WlRuntime;
 use crate::selection::SelectionError;
 use crate::wl_state::{InitError, bind_error};
-use jfn_linux_util::input::{Compose, ComposeError};
-use jfn_platform_abi::cursor::CursorShape;
+use cozyfin_linux_util::input::{Compose, ComposeError};
+use cozyfin_platform_abi::cursor::CursorShape;
 
 /// Input serials published for requests from application callbacks.
 pub struct SeatShared {
@@ -208,7 +208,7 @@ impl State {
         let applied = if shape == CursorShape::None {
             pointer.hide_cursor()
         } else {
-            pointer.set_cursor(conn, jfn_linux_util::cursor::icon_for(shape))
+            pointer.set_cursor(conn, cozyfin_linux_util::cursor::icon_for(shape))
         };
         if let Err(e) = applied {
             tracing::error!("cursor: {e}");
@@ -841,8 +841,36 @@ async fn repeat_deadline(deadline: Option<Instant>) {
     }
 }
 
+/// Whether the shared display's socket holds bytes to read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BytesWaiting {
+    Yes,
+    No,
+}
+
+/// Asked under a prepared read, before it reads.
+///
+/// tokio reports readiness once per arrival, so it outlives bytes another reader
+/// took. A read then waits in libwayland for the readers that saw the socket
+/// empty, which sleep until the compositor sends again. While a prepared read is
+/// held no reader can take the bytes, so the answer stands until it reads.
+///
+/// Readiness is cleared once the socket is seen empty.
+///
+/// # Errors
+/// Fails when the socket cannot be looked at.
+pub fn bytes_waiting(
+    ready: &mut tokio::io::unix::AsyncFdReadyGuard<'_, OwnedFd>,
+) -> std::io::Result<BytesWaiting> {
+    match ready.try_io(|socket| socket_pending(socket.get_ref())) {
+        // An ended stream reads as zero bytes; the read reports it.
+        Ok(pending) => pending.map(|_bytes| BytesWaiting::Yes),
+        Err(_empty) => Ok(BytesWaiting::No),
+    }
+}
+
 /// Peeks one byte of the display socket without blocking.
-pub fn socket_pending(fd: &OwnedFd) -> std::io::Result<usize> {
+fn socket_pending(fd: &OwnedFd) -> std::io::Result<usize> {
     let mut probe = [0u8; 1];
     recv(
         fd.as_raw_fd(),
@@ -882,18 +910,17 @@ async fn input_loop(
         let repeat_at = state.repeat.as_ref().map(|repeat| repeat.deadline);
         tokio::select! {
             ready = socket.readable() => {
-                let mut ready = ready?;
+                match bytes_waiting(&mut ready?)? {
+                    BytesWaiting::Yes => {}
+                    BytesWaiting::No => {
+                        drop(guard);
+                        continue;
+                    }
+                }
                 match guard.read() {
                     Ok(_) => {}
-                    // Another reader of the shared display got there first.
                     Err(WaylandError::Io(e)) if e.kind() == ErrorKind::WouldBlock => {}
                     Err(e) => return Err(e.into()),
-                }
-                // tokio reports readiness once per arrival, and the read above
-                // may leave bytes behind or find them taken by another reader.
-                // Readiness is cleared only once the socket is seen empty.
-                if let Ok(Err(e)) = ready.try_io(|socket| socket_pending(socket.get_ref())) {
-                    return Err(e.into());
                 }
                 dispatch_queued(queue, state)?;
             }
@@ -1121,7 +1148,7 @@ impl InputTarget for ContentInput {
         }
     }
     fn key(&self, event: &KeyEvent, pressed: bool, modifiers: u32) {
-        jfn_linux_util::input::jfn_input_dispatch_key_raw(
+        cozyfin_linux_util::input::cozyfin_input_dispatch_key_raw(
             &self.router,
             event.keysym.raw(),
             event.raw_code,
@@ -1188,5 +1215,52 @@ impl State {
                 PopupCommand::Destroy { generation } => self.destroy_popup(generation),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Read, Write};
+    use std::os::fd::OwnedFd;
+    use std::os::unix::net::UnixStream;
+
+    use tokio::io::Interest;
+    use tokio::io::unix::AsyncFd;
+
+    use super::{BytesWaiting, bytes_waiting};
+
+    #[test]
+    fn readiness_left_by_bytes_another_reader_took_is_not_bytes_waiting() -> std::io::Result<()> {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_io()
+            .build()?;
+        runtime.block_on(async {
+            let (mut compositor, client) = UnixStream::pair()?;
+            client.set_nonblocking(true)?;
+            let mut other_reader = client.try_clone()?;
+            // SAFETY: the registration owns the socket, so the fd stays open
+            // until the registration drops.
+            let socket = unsafe {
+                AsyncFd::register_with_interest(OwnedFd::from(client), Interest::READABLE)
+            }
+            .map_err(std::io::Error::from)?;
+            compositor.write_all(b"event")?;
+            assert_eq!(
+                bytes_waiting(&mut socket.readable().await?)?,
+                BytesWaiting::Yes
+            );
+            other_reader.read_exact(&mut [0; 5])?;
+            // tokio still reports the arrival; the bytes are gone.
+            assert_eq!(
+                bytes_waiting(&mut socket.readable().await?)?,
+                BytesWaiting::No
+            );
+            compositor.write_all(b"event")?;
+            assert_eq!(
+                bytes_waiting(&mut socket.readable().await?)?,
+                BytesWaiting::Yes
+            );
+            Ok(())
+        })
     }
 }

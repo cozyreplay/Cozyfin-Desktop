@@ -88,7 +88,7 @@ type FnEglDestroyImageKhr = unsafe extern "C" fn(egl::EGLDisplay, *mut c_void) -
 /// # Safety
 /// `wayland_egl_dpy` must be a live `EGLDisplay` when
 /// `ozone_platform == "wayland"`.
-pub unsafe fn jfn_wl_dmabuf_probe(
+pub unsafe fn cozyfin_wl_dmabuf_probe(
     ozone: &str,
     wayland_egl_dpy: *mut c_void,
 ) -> Result<bool, String> {

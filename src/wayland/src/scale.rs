@@ -6,7 +6,7 @@
 use std::fmt;
 use std::num::{NonZeroU32, NonZeroU64};
 
-use jfn_platform_abi::{ExtentError, LogicalSize, PhysicalSize, Scale, WindowExtent};
+use cozyfin_platform_abi::{ExtentError, LogicalSize, PhysicalSize, Scale, WindowExtent};
 
 use crate::window_state::WindowSize;
 
@@ -46,7 +46,7 @@ const BASE_NONZERO: NonZeroU64 = match NonZeroU64::new(Scale120::BASE as u64) {
 
 /// Whether this backend's unstated-scale decision has been logged.
 ///
-/// Owned by the state whose absent scale it resolves, so `jfn-wayland` keeps
+/// Owned by the state whose absent scale it resolves, so `cozyfin-wayland` keeps
 /// no module-level static and nothing reaches the flag ambiently.
 pub struct UnstatedLog(bool);
 
@@ -56,7 +56,7 @@ impl UnstatedLog {
     }
 }
 
-/// 120 120ths. The one value `jfn-wayland` names for itself, spelled beside
+/// 120 120ths. The one value `cozyfin-wayland` names for itself, spelled beside
 /// the decision it belongs to.
 const REPORTED: Scale120 = match NonZeroU32::new(Scale120::BASE) {
     Some(v) => Scale120(v),
@@ -179,7 +179,7 @@ mod tests {
     #[test]
     fn the_extent_carries_the_reported_scale_at_every_covered_scale() {
         let logical = LogicalSize { w: 1280, h: 720 };
-        let scales: Vec<Result<Option<Scale>, ExtentError>> = jfn_platform_abi::COVERED_SCALES
+        let scales: Vec<Result<Option<Scale>, ExtentError>> = cozyfin_platform_abi::COVERED_SCALES
             .into_iter()
             .map(|s| {
                 let physical = logical.to_physical(s)?;
@@ -193,7 +193,7 @@ mod tests {
             .collect();
         assert_eq!(
             scales,
-            jfn_platform_abi::COVERED_SCALES
+            cozyfin_platform_abi::COVERED_SCALES
                 .map(|s| Ok(Some(s)))
                 .to_vec()
         );
@@ -252,10 +252,11 @@ mod tests {
                 return;
             };
             let oracle = (i128::from(logical) * i128::from(raw) + 60) / 120;
-            let expected = i32::try_from(oracle).map_err(|_| jfn_platform_abi::Unrepresentable {
-                value: logical,
-                scale: scale.scale(),
-            });
+            let expected =
+                i32::try_from(oracle).map_err(|_| cozyfin_platform_abi::Unrepresentable {
+                    value: logical,
+                    scale: scale.scale(),
+                });
             assert_eq!(
                 scale.scale().to_physical(logical),
                 expected,

@@ -7,10 +7,10 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use crate::{JfnRect, PhysicalSize};
+use crate::{CozyfinRect, PhysicalSize};
 
 /// The proof a commit site mints, minted where the commits are issued.
-pub use jfn_gpu_paint::Presented;
+pub use cozyfin_gpu_paint::Presented;
 
 /// Anything that can be asked to produce the frame replacing one that was not
 /// presented.
@@ -82,19 +82,19 @@ pub struct PaintFrame<'a> {
 pub enum Content<'a> {
     /// A texture the app owns. By value, because a backend that presents off
     /// the callback thread (X11 and Wayland both do) has to keep it.
-    Accelerated(jfn_gpu_paint::SharedTexture),
+    Accelerated(cozyfin_gpu_paint::SharedTexture),
     /// CPU pixels in BGRA, tightly packed, with the regions that changed.
     Software {
         size: PhysicalSize,
         pixels: &'a [u8],
-        dirty: &'a [JfnRect],
+        dirty: &'a [CozyfinRect],
     },
 }
 
 impl<'a> PaintFrame<'a> {
     pub fn accelerated(
         source: Arc<dyn FrameSource>,
-        texture: jfn_gpu_paint::SharedTexture,
+        texture: cozyfin_gpu_paint::SharedTexture,
     ) -> Self {
         PaintFrame {
             source,
@@ -106,7 +106,7 @@ impl<'a> PaintFrame<'a> {
         source: Arc<dyn FrameSource>,
         size: PhysicalSize,
         pixels: &'a [u8],
-        dirty: &'a [JfnRect],
+        dirty: &'a [CozyfinRect],
     ) -> Self {
         PaintFrame {
             source,

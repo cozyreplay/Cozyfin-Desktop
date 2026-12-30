@@ -1,0 +1,73 @@
+name: release
+
+# A tag such as v1.2.3 builds every download and puts them in a draft release
+# with latest.json, which installed apps read. Nobody is offered the update
+# until the draft is published. The owner first signs latest.json on their own
+# computer (see README.md); the key is not kept at GitHub, and apps refuse a
+# release without that signature.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check that the tag names the app's version
+        run: |
+          version=$(cargo xtask version)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but src/Cargo.toml says $version"
+            exit 1
+          fi
+
+  linux-appimage:
+    needs: version
+    uses: ./.github/workflows/build-linux-appimage.yml
+
+  linux-flatpak:
+    needs: version
+    uses: ./.github/workflows/build-linux-flatpak.yml
+
+  macos:
+    needs: version
+    uses: ./.github/workflows/build-macos.yml
+
+  windows:
+    needs: version
+    uses: ./.github/workflows/build-windows.yml
+
+  draft:
+    needs: [linux-appimage, linux-flatpak, macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Collect the downloads
+        run: |
+          gh run download "$GITHUB_RUN_ID" --dir artifacts
+          mkdir -p dist
+          find artifacts -type f -name 'CozyfinDesktop-*' -exec mv -t dist {} +
+          ls -l dist
+
+      - name: Write latest.json
+        run: cargo xtask manifest --dist dist
+
+      - name: Create the draft release
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --draft --verify-tag --generate-notes \
+            --title "Cozyfin Desktop $GITHUB_REF_NAME"

@@ -3,7 +3,7 @@ use std::ptr::NonNull;
 use std::sync::Arc;
 
 use arc_swap::ArcSwap;
-use jfn_gpu_paint::WindowTarget;
+use cozyfin_gpu_paint::WindowTarget;
 use memmap2::MmapMut;
 use x11rb::errors::ConnectError;
 use x11rb::protocol::shm;
@@ -141,7 +141,7 @@ pub struct Atoms {
     pub text_plain_utf8: Atom,
     pub incr: Atom,
     /// The property a conversion is delivered into.
-    pub jfn_selection: Atom,
+    pub cozyfin_selection: Atom,
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -208,7 +208,7 @@ pub struct PublishedParent {
     pub height: i32,
     pub fullscreen: bool,
     pub maximized: bool,
-    pub scale: jfn_platform_abi::Scale,
+    pub scale: cozyfin_platform_abi::Scale,
 }
 
 #[derive(Debug, thiserror::Error)]

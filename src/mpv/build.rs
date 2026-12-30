@@ -1,15 +1,15 @@
 //! Generate libmpv bindings (`mpv/client.h`) and configure linkage.
 //!
 //! Header source order:
-//!   1. `JFN_MPV_INCLUDE_DIR` env override (set by xtask during in-tree build;
+//!   1. `COZYFIN_MPV_INCLUDE_DIR` env override (set by xtask during in-tree build;
 //!      macOS and Windows only).
 //!   2. `EXTERNAL_MPV_DIR` env override.
-//!   3. pkg-config `mpv` (system install / `/opt/jellium-desktop/libmpv`),
+//!   3. pkg-config `mpv` (system install / `/opt/cozyfin-desktop/libmpv`),
 //!      asked only when neither override names a directory. Its failure is the
 //!      build's failure, except where the vendored header stands in for it.
 //!   4. Vendored `third_party/mpv/include` (macOS and Windows only).
 //!
-//! Linkage: `JFN_MPV_LIB_DIR` (in-tree meson build dir; macOS and Windows only)
+//! Linkage: `COZYFIN_MPV_LIB_DIR` (in-tree meson build dir; macOS and Windows only)
 //! or `EXTERNAL_MPV_DIR/lib`
 //! emit a `rustc-link-search`; otherwise pkg-config supplies it.
 //! `cargo:rustc-link-lib=mpv` always emitted.
@@ -21,8 +21,8 @@ use std::path::PathBuf;
 type BuildResult<T> = Result<T, Box<dyn Error>>;
 
 fn main() -> BuildResult<()> {
-    println!("cargo:rerun-if-env-changed=JFN_MPV_INCLUDE_DIR");
-    println!("cargo:rerun-if-env-changed=JFN_MPV_LIB_DIR");
+    println!("cargo:rerun-if-env-changed=COZYFIN_MPV_INCLUDE_DIR");
+    println!("cargo:rerun-if-env-changed=COZYFIN_MPV_LIB_DIR");
     println!("cargo:rerun-if-env-changed=EXTERNAL_MPV_DIR");
 
     let (include_dirs, linked_via_pkgconfig) = resolve_paths()?;
@@ -165,11 +165,11 @@ fn resolve_paths() -> BuildResult<(Vec<PathBuf>, bool)> {
     let submodule = cfg!(any(target_os = "macos", target_os = "windows"));
 
     if submodule {
-        if let Some(dir) = env::var_os("JFN_MPV_INCLUDE_DIR") {
+        if let Some(dir) = env::var_os("COZYFIN_MPV_INCLUDE_DIR") {
             includes.push(PathBuf::from(dir));
         }
 
-        if let Some(dir) = env::var_os("JFN_MPV_LIB_DIR") {
+        if let Some(dir) = env::var_os("COZYFIN_MPV_LIB_DIR") {
             println!(
                 "cargo:rustc-link-search=native={}",
                 PathBuf::from(dir).display()
@@ -216,7 +216,7 @@ fn locate_header(include_dirs: &[PathBuf]) -> BuildResult<PathBuf> {
     }
     Err(format!(
         "could not locate mpv/client.h in any of: {include_dirs:?}\n\
-         Set JFN_MPV_INCLUDE_DIR, EXTERNAL_MPV_DIR, or install libmpv via pkg-config."
+         Set COZYFIN_MPV_INCLUDE_DIR, EXTERNAL_MPV_DIR, or install libmpv via pkg-config."
     )
     .into())
 }

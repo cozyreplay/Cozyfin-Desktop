@@ -1,12 +1,12 @@
 [package]
-name = "jfn-linux-util"
+name = "cozyfin-linux-util"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_linux_util"
+name = "cozyfin_linux_util"
 crate-type = ["rlib"]
 
 [dependencies]
@@ -19,11 +19,11 @@ cursor-icon = "1"
 clap = { version = "4", default-features = false, features = ["std", "derive"] }
 drm-fourcc = "2"
 iced_graphics.workspace = true
-jfn-gpu-paint = { path = "../gpu_paint" }
-jfn-input = { path = "../input" }
-jfn-mpv = { path = "../mpv" }
-jfn-platform-abi = { path = "../platform_abi" }
-jfn-playback = { path = "../playback" }
+cozyfin-gpu-paint = { path = "../gpu_paint" }
+cozyfin-input = { path = "../input" }
+cozyfin-mpv = { path = "../mpv" }
+cozyfin-platform-abi = { path = "../platform_abi" }
+cozyfin-playback = { path = "../playback" }
 khronos-egl = { version = "6", features = ["dynamic"] }
 libloading = "0.9"
 nix.workspace = true

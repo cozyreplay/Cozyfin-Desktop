@@ -1,6 +1,6 @@
 use std::ffi::c_int;
 
-use jfn_platform_abi::{OsrPopupSurface, PaintFrame, Presented, SurfaceHandle};
+use cozyfin_platform_abi::{OsrPopupSurface, PaintFrame, Presented, SurfaceHandle};
 
 use crate::host_window::HostWindow;
 use crate::render::Part;

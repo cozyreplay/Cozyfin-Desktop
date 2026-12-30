@@ -6,11 +6,11 @@ use windows::Win32::Foundation::POINT;
 use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTOPRIMARY, MonitorFromPoint};
 use windows::Win32::UI::HiDpi::GetDpiForSystem;
 
-use jfn_platform_abi::geometry::{
+use cozyfin_platform_abi::geometry::{
     Bounds, ClampError, PlacedGeometry, WindowGeometry, clamp_to_screen,
 };
 
-use jfn_platform_abi::{Scale, WindowStateError};
+use cozyfin_platform_abi::{Scale, WindowStateError};
 
 use crate::monitor::Monitor;
 

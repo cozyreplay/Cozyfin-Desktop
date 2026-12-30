@@ -1,0 +1,1784 @@
+/*
+ * CozyTheme: Cozyfin's own look for jellyfin-web. Styles only.
+ *
+ * native-shim.js adopts this sheet when the CozyTheme setting is on. Adopted
+ * sheets come after every sheet in the document, so a rule here wins over an
+ * equally specific one of jellyfin-web's.
+ *
+ * Layout and interaction are adapted from ElegantFin by lscambo13 (v26.09.05,
+ * https://github.com/lscambo13/ElegantFin) and from its Jellyfin 12 companion
+ * by mihaif7 (v26.11.23, https://github.com/mihaif7/elegantfin-jf12), both
+ * GPL-2.0. Changed for Cozyfin on 2026-12-26: rewritten for the desktop layout
+ * and for the colours below.
+ *
+ * Colours are set through jellyfin-web's own palette (--jf-palette-*), so the
+ * look is the same whichever built-in theme is selected.
+ *
+ * mpv draws video behind the page. Nothing here may paint html, body or
+ * .backgroundContainer while jellyfin-web has them transparent: leave
+ * !important off their backgrounds.
+ *
+ * native-shim.js holds this text in a template literal: no backticks, and no
+ * dollar sign before a brace.
+ */
+
+:root {
+    --cozy-bg: #14100e;
+    --cozy-paper: #1f1916;
+    --cozy-raised: #2c2420;
+    --cozy-raised-hover: #3a302a;
+    --cozy-ivory: #f7efe6;
+    --cozy-copper: #d2946a;
+    --cozy-ink: #1b1310;
+    --cozy-line: rgb(247 239 230 / .1);
+    --cozy-glass: rgb(38 30 26 / .72);
+    --cozy-blur: blur(28px) saturate(1.5);
+    --cozy-radius: .85em;
+    --cozy-shadow: 0 .5em 1.4em rgb(0 0 0 / .4);
+    --cozy-shadow-lifted: 0 1em 2em rgb(0 0 0 / .6);
+    --cozy-radius-small: .5em;
+    --cozy-pill-radius: 1rem;
+    --cozy-pill: rgb(44 36 32 / .78);
+    --cozy-panel: rgb(31 25 22 / .85);
+    --cozy-dim: rgb(247 239 230 / .72);
+    --cozy-text-shadow: 0 0 2px rgb(0 0 0 / .8), 1px 1px 0 rgb(0 0 0 / .5);
+    --cozy-bar-height: 4.5rem;
+    --cozy-library-bar-height: 3.75rem;
+    /* jellyfin-web's own .padded-left and .padded-right. */
+    --cozy-side: 3.3%;
+    /* The duration jellyfin-web gives its own cards. */
+    --cozy-motion: .2s ease-out;
+    /* Read by native-shim.js for the window's titlebar. */
+    --cozy-titlebar: #14100e;
+
+    color-scheme: dark;
+
+    --jf-card-borderRadius: var(--cozy-radius) !important;
+    --jf-palette-primary-main: #d2946a !important;
+    --jf-palette-primary-light: #e3b290 !important;
+    --jf-palette-primary-dark: #b1744b !important;
+    --jf-palette-primary-contrastText: #1b1310 !important;
+    --jf-palette-primary-mainChannel: 210 148 106 !important;
+    --jf-palette-primary-lightChannel: 227 178 144 !important;
+    --jf-palette-primary-darkChannel: 177 116 75 !important;
+    --jf-palette-primary-contrastTextChannel: 27 19 16 !important;
+    --jf-palette-secondary-main: #e3b290 !important;
+    --jf-palette-secondary-light: #efcdb5 !important;
+    --jf-palette-secondary-dark: #d2946a !important;
+    --jf-palette-secondary-contrastText: #1b1310 !important;
+    --jf-palette-secondary-mainChannel: 227 178 144 !important;
+    --jf-palette-secondary-lightChannel: 239 205 181 !important;
+    --jf-palette-secondary-darkChannel: 210 148 106 !important;
+    --jf-palette-secondary-contrastTextChannel: 27 19 16 !important;
+    --jf-palette-background-default: #14100e !important;
+    --jf-palette-background-defaultChannel: 20 16 14 !important;
+    --jf-palette-background-defaultImage: none !important;
+    --jf-palette-background-paper: #1f1916 !important;
+    --jf-palette-background-paperChannel: 31 25 22 !important;
+    --jf-palette-text-primary: #f7efe6 !important;
+    --jf-palette-text-primaryChannel: 247 239 230 !important;
+    --jf-palette-text-secondary: rgb(247 239 230 / .72) !important;
+    --jf-palette-text-secondaryChannel: 247 239 230 !important;
+    --jf-palette-text-disabled: rgb(247 239 230 / .42) !important;
+    --jf-palette-text-icon: rgb(247 239 230 / .6) !important;
+    --jf-palette-divider: rgb(247 239 230 / .1) !important;
+    --jf-palette-dividerChannel: 247 239 230 !important;
+    --jf-palette-action-active: #f7efe6 !important;
+    --jf-palette-action-activeChannel: 247 239 230 !important;
+    --jf-palette-action-hover: rgb(247 239 230 / .08) !important;
+    --jf-palette-action-selected: rgb(247 239 230 / .14) !important;
+    --jf-palette-action-selectedChannel: 247 239 230 !important;
+    --jf-palette-action-focus: rgb(247 239 230 / .14) !important;
+    --jf-palette-action-disabled: rgb(247 239 230 / .32) !important;
+    --jf-palette-action-disabledBackground: rgb(247 239 230 / .12) !important;
+    --jf-palette-common-background: #14100e !important;
+    --jf-palette-common-backgroundChannel: 20 16 14 !important;
+    --jf-palette-common-onBackground: #f7efe6 !important;
+    --jf-palette-common-onBackgroundChannel: 247 239 230 !important;
+    --jf-palette-starIcon-main: #f0b35a !important;
+    --jf-palette-starIcon-mainChannel: 240 179 90 !important;
+    --jf-palette-error-main: #c8503f !important;
+    --jf-palette-error-light: #e07a68 !important;
+    --jf-palette-AppBar-defaultBg: #14100e !important;
+    --jf-palette-AppBar-darkBg: #14100e !important;
+    --jf-palette-AppBar-darkColor: #f7efe6 !important;
+    --jf-palette-AppBar-transparentBg: rgb(20 16 14 / .5) !important;
+    --jf-palette-AppBar-gradient: none !important;
+    --jf-palette-Alert-infoFilledBg: #3a302a !important;
+    --jf-palette-Alert-infoFilledColor: #f7efe6 !important;
+    --jf-palette-Avatar-defaultBg: #3a302a !important;
+    --jf-palette-Button-inheritContainedBg: #2c2420 !important;
+    --jf-palette-Button-inheritContainedHoverBg: #3a302a !important;
+    --jf-palette-Chip-defaultBorder: rgb(247 239 230 / .2) !important;
+    --jf-palette-Chip-defaultAvatarColor: #f7efe6 !important;
+    --jf-palette-Chip-defaultIconColor: #f7efe6 !important;
+    --jf-palette-FilledInput-bg: rgb(247 239 230 / .07) !important;
+    --jf-palette-FilledInput-hoverBg: rgb(247 239 230 / .11) !important;
+    --jf-palette-FilledInput-disabledBg: rgb(247 239 230 / .05) !important;
+    --jf-palette-FilledInput-borderColor: transparent !important;
+    --jf-palette-LinearProgress-primaryBg: rgb(247 239 230 / .16) !important;
+    --jf-palette-Slider-primaryTrack: rgb(247 239 230 / .24) !important;
+    --jf-palette-Switch-defaultColor: #e8dccf !important;
+    --jf-palette-SnackbarContent-bg: #3a302a !important;
+    --jf-palette-SnackbarContent-color: #f7efe6 !important;
+    --jf-palette-SpeedDialAction-fabHoverBg: #3a302a !important;
+    --jf-palette-TableCell-border: rgb(247 239 230 / .1) !important;
+    --jf-palette-Tooltip-bg: #3a302a !important;
+}
+
+/* ---- Page ---- */
+
+* {
+    scrollbar-color: var(--cozy-raised-hover) transparent;
+}
+
+::selection {
+    background: var(--cozy-copper);
+    color: var(--cozy-ink);
+}
+
+/* Lamplight from above, over the dark. */
+.backgroundContainer {
+    background-color: var(--cozy-bg);
+    background-image:
+        radial-gradient(90% 60% at 18% -10%, rgb(210 148 106 / .17), transparent 70%),
+        radial-gradient(70% 50% at 95% 0%, rgb(150 70 48 / .14), transparent 70%);
+    background-size: auto;
+}
+
+/* Over a library's or item's backdrop: clear at the top, dark for the text. */
+.backgroundContainer.withBackdrop {
+    background: linear-gradient(0deg, var(--cozy-bg), 45%, rgb(20 16 14 / .25));
+    opacity: .9;
+}
+
+body:has(.page.withTabs:not(.hide)) .backgroundContainer.withBackdrop {
+    background: var(--cozy-bg);
+}
+
+h1, h2, h3, .sectionTitle, .pageTitle, .itemName {
+    color: var(--cozy-ivory);
+    letter-spacing: -.01em;
+}
+
+h1, h2 {
+    font-weight: 600;
+}
+
+.verticalSection:not(:empty) {
+    margin-bottom: 1em;
+    margin-top: .5em;
+}
+
+.sectionTitle, .sectionTitle-cards {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.sectionTitleContainer-cards {
+    padding-bottom: .2em;
+    padding-top: 0;
+}
+
+.sectionTitleTextButton:hover {
+    background: none !important;
+}
+
+.sectionTitleTextButton > .material-icons {
+    border: .09em solid currentcolor;
+    border-radius: 50%;
+    color: var(--cozy-copper);
+    font-size: 1.05rem;
+    margin-inline-start: .5em;
+    transition: background var(--cozy-motion), color var(--cozy-motion);
+}
+
+.sectionTitleTextButton:hover > .material-icons {
+    background: var(--cozy-copper);
+    border-color: var(--cozy-copper);
+    color: var(--cozy-ink);
+}
+
+/* ---- App bar ---- */
+
+/* The bar fades into the page instead of ending at an edge. */
+.MuiAppBar-colorTransparent, .MuiAppBar-colorDefault,
+.skinHeader-withBackground:not(.osdHeader),
+.skinHeader.semiTransparent:not(.osdHeader) {
+    backdrop-filter: none !important;
+    background: none !important;
+    border: 0;
+    box-shadow: none;
+}
+
+.MuiAppBar-root::before, .MuiAppBar-root::after,
+.skinHeader:not(.osdHeader)::before, .skinHeader:not(.osdHeader)::after {
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+}
+
+.MuiAppBar-root::before, .skinHeader:not(.osdHeader)::before {
+    background: linear-gradient(rgb(29 22 18 / .95) 30%, rgb(24 19 16 / .6) 65%, transparent);
+    bottom: -1.5rem;
+}
+
+.MuiAppBar-root::after, .skinHeader:not(.osdHeader)::after {
+    backdrop-filter: blur(20px);
+    mask: linear-gradient(#000 50%, transparent);
+}
+
+/* A library's second row stays readable over the posters. */
+.MuiAppBar-root:has(> .MuiToolbar-root:nth-child(2))::before {
+    background: linear-gradient(rgb(29 22 18 / .95) 78%, transparent);
+}
+
+.MuiAppBar-root:has(> .MuiToolbar-root:nth-child(2))::after {
+    mask: none;
+}
+
+/* Until the page scrolls, the bar is clear: the lamplight, or an item's
+   picture, reaches the top of the window. */
+.MuiAppBar-root::before, .MuiAppBar-root::after {
+    transition: opacity .35s ease;
+}
+
+.MuiAppBar-colorTransparent::before, .MuiAppBar-colorTransparent::after,
+body:has(#loginPage:not(.hide)) .MuiAppBar-root::before,
+body:has(#loginPage:not(.hide)) .MuiAppBar-root::after,
+.skinHeader.semiTransparent:not(.osdHeader)::before,
+.skinHeader.semiTransparent:not(.osdHeader)::after {
+    opacity: 0;
+}
+
+body:has(.selfBackdropPage:not(.hide)) .MuiAppBar-colorTransparent .MuiIconButton-root:not(:hover) svg,
+body:has(.selfBackdropPage:not(.hide)) .MuiAppBar-colorTransparent .MuiButton-sizeLarge {
+    filter: drop-shadow(0 0 2px rgb(0 0 0 / .8));
+}
+
+.layout-desktop .MuiAppBar-root > .MuiToolbar-root:first-child {
+    gap: 0;
+    min-height: var(--cozy-bar-height);
+}
+
+.layout-desktop .MuiAppBar-positionFixed + div[aria-hidden="true"] {
+    min-height: var(--cozy-bar-height);
+}
+
+.layout-desktop .MuiAppBar-root > .MuiToolbar-root:nth-child(2) {
+    min-height: var(--cozy-library-bar-height);
+}
+
+/* jellyfin-web leaves room here for tabs that Jellyfin 12 has in its bar. */
+body:has(.MuiAppBar-root) .libraryPage:not(.noSecondaryNavPage, .itemDetailPage) {
+    padding-top: 0 !important;
+}
+
+/* Libraries, as pills. */
+.MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped, .MuiButton-sizeLarge) {
+    background: var(--cozy-pill);
+    border-radius: var(--cozy-pill-radius);
+    color: var(--cozy-ivory);
+    font-size: 1rem;
+    font-weight: 500;
+    margin-inline: .3rem;
+    padding: .35rem 1.1rem;
+    transition: background var(--cozy-motion), color var(--cozy-motion);
+}
+
+.MuiAppBar-root .MuiButton-text:not(.MuiButton-sizeLarge) .MuiButton-startIcon {
+    margin-inline: 0 .6rem;
+}
+
+/* The section being viewed. */
+.MuiAppBar-root .MuiButton-text.MuiButton-colorPrimary:not(.MuiButtonGroup-grouped),
+.MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped, .MuiButton-sizeLarge):hover {
+    background: var(--cozy-ivory);
+    color: var(--cozy-ink);
+}
+
+/* The server's name leads the bar, with a rule after it. */
+.MuiAppBar-root .MuiButton-text.MuiButton-sizeLarge {
+    background: none;
+    color: var(--cozy-ivory);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -.012em;
+    padding: 0;
+    position: relative;
+}
+
+.MuiAppBar-root .MuiButton-sizeLarge .MuiButton-startIcon {
+    margin-inline: 0 .75rem;
+}
+
+.MuiAppBar-root .MuiButton-sizeLarge .MuiButton-startIcon > img {
+    max-height: 1.875rem !important;
+    max-width: 1.875rem !important;
+}
+
+.MuiAppBar-root .MuiButton-sizeLarge > .MuiTouchRipple-root {
+    display: none;
+}
+
+.MuiAppBar-root .MuiButton-sizeLarge:has(+ .MuiButton-text) {
+    margin-inline-end: 2.6rem;
+}
+
+.MuiAppBar-root .MuiButton-sizeLarge:has(+ .MuiButton-text)::after {
+    background: rgb(247 239 230 / .22);
+    content: "";
+    height: 1.75rem;
+    inset-inline-end: -1.45rem;
+    position: absolute;
+    top: calc(50% - .875rem);
+    width: 1px;
+}
+
+/* A narrow window keeps the bar on one row. */
+@media (max-width: 75em) {
+    .MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped, .MuiButton-sizeLarge) {
+        font-size: .9rem;
+        margin-inline: .15rem;
+        padding-inline: .7rem;
+    }
+
+    .MuiAppBar-root .MuiButton-text:not(.MuiButton-sizeLarge) .MuiButton-startIcon {
+        margin-inline-end: .35rem;
+    }
+
+    .MuiAppBar-root .MuiButton-text.MuiButton-sizeLarge {
+        font-size: 1.1rem;
+    }
+
+    .MuiAppBar-root .MuiButton-sizeLarge:has(+ .MuiButton-text) {
+        margin-inline-end: 1.2rem;
+    }
+
+    .MuiAppBar-root .MuiButton-sizeLarge:has(+ .MuiButton-text)::after {
+        inset-inline-end: -.6rem;
+    }
+
+    .MuiAppBar-root .MuiIconButton-root {
+        margin-inline: 0;
+    }
+}
+
+.MuiAppBar-root .MuiIconButton-root, .osdHeader .MuiIconButton-root {
+    align-self: center;
+    margin-inline: .29rem;
+}
+
+.MuiAppBar-root .MuiIconButton-root:not(:has(.MuiAvatar-root)) svg {
+    font-size: 1.4rem;
+}
+
+.MuiAppBar-root .MuiAvatar-root {
+    border: 1px solid var(--cozy-line);
+}
+
+/* Every round icon button fills with ivory under the pointer. */
+@media (hover: hover) {
+    .paper-icon-button-light:hover:not(:disabled, .btnPlay),
+    .MuiAppBar-root .MuiIconButton-root:hover:not(:disabled),
+    .osdHeader .MuiIconButton-root:hover:not(:disabled) {
+        background-color: var(--cozy-ivory);
+        color: var(--cozy-ink);
+        text-shadow: none;
+    }
+}
+
+/* The library's own row: which view, how many, play, sort and pages. */
+.MuiAppBar-root .MuiToolbar-root:nth-child(2) .MuiButton-text .MuiTypography-root {
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.MuiAppBar-root .MuiToolbar-root:nth-child(2) > .MuiButton-text:first-child {
+    margin-inline-start: 0;
+}
+
+.MuiAppBar-root .MuiChip-root {
+    background: none;
+    border: 1px solid rgb(247 239 230 / .22);
+    border-radius: var(--cozy-pill-radius);
+    color: var(--cozy-dim);
+    font-size: .9rem;
+}
+
+.MuiAppBar-root .MuiButtonGroup-root {
+    border-radius: var(--cozy-pill-radius);
+    box-shadow: none;
+    overflow: hidden;
+}
+
+.MuiAppBar-root .MuiButtonGroup-contained {
+    background: var(--cozy-ivory);
+}
+
+.MuiAppBar-root .MuiButtonGroup-text {
+    background: var(--cozy-pill);
+}
+
+.MuiAppBar-root .MuiButtonGroup-grouped {
+    border: 0 !important;
+    border-radius: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    min-height: 2.5rem;
+}
+
+.MuiAppBar-root .MuiButtonGroup-grouped + .MuiButtonGroup-grouped {
+    box-shadow: inset 1px 0 0 var(--cozy-line);
+}
+
+.MuiAppBar-root .MuiButtonGroup-contained .MuiButtonGroup-grouped + .MuiButtonGroup-grouped {
+    box-shadow: inset 1px 0 0 rgb(27 19 16 / .2);
+}
+
+.MuiAppBar-root .MuiButtonGroup-contained .MuiButtonGroup-grouped.Mui-disabled {
+    background: none;
+    color: rgb(27 19 16 / .4);
+}
+
+.MuiAppBar-root .MuiButtonGroup-text .MuiButtonGroup-grouped:not(.Mui-disabled) {
+    color: var(--cozy-ivory);
+}
+
+.MuiAppBar-root .MuiButtonGroup-text .MuiButtonGroup-grouped:hover {
+    background: var(--cozy-ivory);
+    color: var(--cozy-ink);
+}
+
+/* The alphabet starts under both rows and never runs out of the window. */
+.layout-desktop .MuiBox-root.alphaPicker-fixed-right {
+    bottom: .5rem;
+    top: calc(var(--cozy-bar-height) + var(--cozy-library-bar-height) + .5rem);
+}
+
+.alphaPicker-fixed-right > .MuiPaper-root {
+    background: var(--cozy-pill);
+    border-radius: .5em;
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+}
+
+.alphaPicker-fixed-right :is(.MuiToggleButtonGroup-root, .MuiToggleButton-root) {
+    min-height: 0;
+}
+
+/* The classic layout's header and tabs. */
+.headerButton:hover {
+    background-color: var(--cozy-ivory) !important;
+    color: var(--cozy-ink) !important;
+}
+
+.emby-tab-button {
+    background: var(--cozy-pill);
+    border-radius: var(--cozy-pill-radius);
+    font-weight: 500;
+    margin: .5em .3em;
+    padding: .55em 1.15em;
+    transition: background var(--cozy-motion), color var(--cozy-motion);
+}
+
+.emby-tab-button:hover,
+.emby-tab-button-active,
+.emby-tab-button-active.show-focus:focus {
+    background: var(--cozy-ivory);
+    color: var(--cozy-ink);
+}
+
+/* ---- Side drawer ---- */
+
+.mainDrawer, .drawer-open, .MuiDrawer-paper {
+    backdrop-filter: var(--cozy-blur);
+    background: var(--cozy-glass) !important;
+    border: 0 !important;
+    border-inline-end: 1px solid var(--cozy-line) !important;
+}
+
+.navMenuOption, .MuiDrawer-paper .MuiListItemButton-root {
+    border-radius: var(--cozy-radius-small);
+    margin-inline: .6em !important;
+    width: auto !important;
+}
+
+.navMenuOption-selected, .MuiDrawer-paper .MuiListItemButton-root.Mui-selected {
+    background: var(--cozy-ivory) !important;
+    color: var(--cozy-ink) !important;
+}
+
+/* ---- Cards ---- */
+
+/* Drops paint containment, which would clip a lifted card. */
+.card, .card:not(.show-animation) {
+    contain: layout style;
+}
+
+.card:hover, .card:focus-within {
+    z-index: 2;
+}
+
+/* How many fit across. Sideways rows show part of the next one. */
+.layout-desktop {
+    --cozy-posters: 15;
+    --cozy-thumbs: 11;
+    --cozy-squares: 11;
+}
+
+@media (max-width: 300em) { .layout-desktop { --cozy-posters: 14; --cozy-thumbs: 10; --cozy-squares: 10; } }
+@media (max-width: 240em) { .layout-desktop { --cozy-posters: 12; --cozy-thumbs: 7; --cozy-squares: 9; } }
+@media (max-width: 200em) { .layout-desktop { --cozy-posters: 11; } }
+@media (max-width: 170em) { .layout-desktop { --cozy-posters: 10; --cozy-thumbs: 6; } }
+@media (max-width: 140em) { .layout-desktop { --cozy-posters: 9; --cozy-thumbs: 5; --cozy-squares: 7; } }
+@media (max-width: 120em) { .layout-desktop { --cozy-posters: 8; --cozy-squares: 6; } }
+@media (max-width: 100em) { .layout-desktop { --cozy-posters: 7; --cozy-thumbs: 4; } }
+@media (max-width: 80em) { .layout-desktop { --cozy-posters: 6; --cozy-squares: 5; } }
+@media (max-width: 62em) { .layout-desktop { --cozy-posters: 5; --cozy-squares: 4; } }
+@media (max-width: 48em) { .layout-desktop { --cozy-posters: 4; --cozy-thumbs: 3; --cozy-squares: 3; } }
+@media (max-width: 30em) { .layout-desktop { --cozy-posters: 3; --cozy-thumbs: 2; --cozy-squares: 2; } }
+
+.layout-desktop .card {
+    --cozy-gap: 1em;
+    box-sizing: border-box;
+    padding: .375em;
+}
+
+.layout-desktop .emby-scroller .card {
+    --cozy-gap: .5em;
+}
+
+.layout-desktop .itemsContainer:not(.vertical-list) {
+    column-gap: 1em;
+    row-gap: 1em;
+}
+
+.layout-desktop .emby-scroller .itemsContainer {
+    column-gap: .5em;
+}
+
+.layout-desktop :is(.portraitCard, .overflowPortraitCard, .squareCard, .overflowSquareCard, .backdropCard, .overflowBackdropCard) {
+    width: calc((100vw - .75em - 2 * var(--cozy-side)) / var(--cozy-across) - var(--cozy-gap));
+}
+
+/* A percentage would resolve against the row, which can be wider than the window. */
+.layout-desktop {
+    --cozy-side: 3.3vw;
+}
+
+.layout-desktop :is(.portraitCard, .overflowPortraitCard, .squareCard, .overflowSquareCard) {
+    --cozy-across: var(--cozy-posters);
+}
+
+.layout-desktop .squareCard:has(.cardFooter) {
+    --cozy-across: var(--cozy-squares);
+}
+
+.layout-desktop :is(.backdropCard, .overflowBackdropCard) {
+    --cozy-across: var(--cozy-thumbs);
+}
+
+/* A wrapped grid starts at the left, so its last row lines up. */
+.layout-desktop .vertical-wrap:not(.centered) {
+    justify-content: flex-start;
+}
+
+.cardBox {
+    margin-top: 0;
+}
+
+.cardBox:not(.visualCardBox) .cardScalable {
+    border-radius: var(--cozy-radius);
+    box-shadow: 0 0 0 1px var(--cozy-line), var(--cozy-shadow);
+    overflow: hidden;
+    transition: transform var(--cozy-motion), box-shadow var(--cozy-motion);
+}
+
+.card-hoverable:hover .cardBox:not(.visualCardBox) .cardScalable,
+.card.show-animation:focus .cardBox:not(.visualCardBox) .cardScalable {
+    box-shadow: 0 0 0 .14em var(--cozy-ivory), var(--cozy-shadow-lifted);
+    transform: scale(1.02);
+}
+
+.card-hoverable .cardBox:not(.visualCardBox) .cardScalable:active {
+    transform: scale(1);
+}
+
+/* The picture grows a little further than its frame. */
+.cardImageContainer {
+    transition: transform .375s;
+}
+
+.card-hoverable:hover .cardImageContainer {
+    transform: scale(1.025);
+}
+
+.cardContent, .cardImageContainer, .cardPadder, .blurhash-canvas,
+.cardOverlayContainer, .itemDetailImage {
+    border-radius: var(--cozy-radius);
+}
+
+.cardBox:not(.visualCardBox) .cardPadder,
+.defaultCardBackground1, .defaultCardBackground2, .defaultCardBackground3,
+.defaultCardBackground4, .defaultCardBackground5 {
+    background-color: var(--cozy-raised);
+    box-shadow: none;
+}
+
+.cardPadder .cardImageIcon, .cardImageIcon {
+    color: rgb(247 239 230 / .3);
+}
+
+.visualCardBox, .paperList {
+    background-color: var(--cozy-paper);
+    border: 1px solid var(--cozy-line);
+    border-radius: var(--cozy-radius);
+    box-shadow: none;
+    overflow: hidden;
+}
+
+/* Room for the lift: a row that scrolls sideways clips above and below. */
+.emby-scroller {
+    margin-block: -.9em;
+    padding-block: .9em;
+}
+
+.cardText {
+    padding-inline: .15em;
+}
+
+.cardText-first {
+    color: var(--cozy-ivory);
+    font-weight: 600;
+    padding-top: .75em;
+}
+
+.cardText-first a:hover {
+    color: var(--cozy-copper);
+}
+
+.cardText-secondary {
+    font-size: 84%;
+}
+
+/* A library's picture already carries its name. */
+.layout-desktop .card:is([data-type="CollectionFolder"], [data-type="UserView"]):has(.cardImageContainer[style*="url("]) .cardText-first {
+    display: none;
+}
+
+/* The cast, in circles. */
+:is(#castCollapsible, #guestCastCollapsible) :is(.cardScalable, .cardImageContainer, .cardPadder, .blurhash-canvas, .cardOverlayContainer) {
+    border-radius: 50% !important;
+}
+
+:is(#castCollapsible, #guestCastCollapsible) .cardScalable {
+    aspect-ratio: 1;
+}
+
+:is(#castCollapsible, #guestCastCollapsible) .cardImageContainer {
+    background-position-y: 25%;
+}
+
+/* A sheen crosses the card as the pointer arrives. */
+.cardOverlayContainer {
+    background: linear-gradient(transparent 45%, rgb(20 16 14 / .7));
+    overflow: hidden;
+}
+
+.cardOverlayContainer::after {
+    background: linear-gradient(90deg, transparent, rgb(247 239 230 / .28) 45%, rgb(247 239 230 / .28) 55%, transparent);
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    transform: translateX(-100%);
+    transition: transform .65s;
+}
+
+.card-hoverable:hover .cardOverlayContainer::after {
+    transform: translateX(100%);
+}
+
+/* Play sits bottom left and the menu bottom right. Played and favourite are
+   in that menu. */
+.cardOverlayContainer > .cardOverlayFab-primary {
+    background: rgb(247 239 230 / .94);
+    bottom: .8em;
+    box-shadow: var(--cozy-shadow);
+    color: var(--cozy-ink);
+    font-size: 75%;
+    inset-inline: .8em auto;
+    margin: 0;
+    top: auto;
+    z-index: 2;
+}
+
+.cardOverlayContainer > .cardOverlayFab-primary:hover {
+    background: #fff;
+    transform: scale(1.1);
+}
+
+.cardOverlayFab-primary .cardOverlayButtonIcon {
+    background: none !important;
+    color: var(--cozy-ink);
+}
+
+.layout-desktop .cardOverlayButton-br {
+    bottom: .4em;
+    inset-inline-end: .4em;
+    z-index: 1;
+}
+
+.layout-desktop .cardOverlayButton-br > button:not([data-action="menu"]):is([is="emby-playstatebutton"], [is="emby-ratingbutton"]) {
+    display: none;
+}
+
+.cardOverlayButtonIcon {
+    background-color: transparent !important;
+}
+
+.cardOverlayButton:hover .cardOverlayButtonIcon {
+    color: inherit;
+}
+
+/* How far in, as a pill floating on the picture. */
+.itemLinearProgress {
+    inset: auto .9em .8em;
+    position: absolute;
+    width: auto;
+}
+
+.innerCardFooter:has(.itemProgressBar) {
+    background: none;
+    bottom: .8em;
+    inset-inline: .9em;
+    max-width: none;
+    padding: 0;
+    width: auto;
+}
+
+.itemProgressBar, .MuiLinearProgress-root {
+    background: rgb(247 239 230 / .32) !important;
+    border-radius: 99em;
+    height: .35em;
+    overflow: hidden;
+}
+
+.itemProgressBarForeground, .MuiLinearProgress-barColorPrimary {
+    background-color: var(--cozy-copper) !important;
+    border-radius: 99em;
+}
+
+/* The buttons that appear with the pointer take the bar's place. */
+.card-hoverable:hover :is(.itemLinearProgress, .innerCardFooter:has(.itemProgressBar)) {
+    opacity: 0;
+}
+
+.countIndicator, .playedIndicator, .mediaSourceIndicator, .fullSyncIndicator {
+    background: rgb(20 16 14 / .74);
+    box-shadow: 0 0 0 1px var(--cozy-line);
+    color: var(--cozy-ivory);
+}
+
+.countIndicator > svg, .playedIndicator > svg, .mediaSourceIndicator > svg,
+.fullSyncIndicator > svg {
+    fill: currentcolor;
+}
+
+.cardIndicators {
+    top: .5em;
+}
+
+[dir=ltr] .cardIndicators { right: .5em; }
+[dir=rtl] .cardIndicators { left: .5em; }
+
+/* ---- Lists ---- */
+
+.listItem {
+    border-radius: var(--cozy-radius);
+    transition: background var(--cozy-motion);
+}
+
+.listItem:hover {
+    background: rgb(247 239 230 / .08);
+}
+
+.listItem-border {
+    border-color: transparent;
+}
+
+.listItemImage {
+    border-radius: .6em;
+}
+
+/* Episodes: a grid of pictures with the text below each. */
+.layout-desktop .vertical-list:has(> .listItem-largeImage) {
+    display: grid;
+    gap: 1em;
+    grid-template-columns: repeat(auto-fill, minmax(min(26em, 100%), 1fr));
+}
+
+.layout-desktop #itemDetailPage .vertical-list {
+    padding-inline-end: 0;
+}
+
+.layout-desktop .listItem-largeImage {
+    align-content: start;
+    display: grid;
+    margin: 0;
+    padding: .375em;
+    position: relative;
+}
+
+.layout-desktop .listItem-largeImage > .listItem-content {
+    align-items: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.layout-desktop .listItem-largeImage .listItemImage-large {
+    aspect-ratio: 16 / 9;
+    background-position: center;
+    background-size: cover;
+    border-radius: var(--cozy-radius);
+    box-shadow: 0 0 0 1px var(--cozy-line), var(--cozy-shadow);
+    grid-column: 1 / -1;
+    height: auto;
+    margin: 0 !important;
+    transition: box-shadow var(--cozy-motion);
+    width: 100%;
+}
+
+.layout-desktop .listItem-largeImage:hover .listItemImage-large {
+    box-shadow: 0 0 0 .14em var(--cozy-ivory), var(--cozy-shadow);
+}
+
+.layout-desktop .listItem-largeImage .listItemBody {
+    padding: .9em .25em .4em;
+}
+
+.layout-desktop .listItem-largeImage .listItemBodyText:not(.secondary) {
+    color: var(--cozy-ivory);
+    font-size: 1.12em;
+    font-weight: 600;
+}
+
+/* The text below the row is the same overview, at full width. */
+.layout-desktop .listItem-largeImage:has(> .listItem-bottomoverview) .listItem-overview {
+    display: none;
+}
+
+.layout-desktop .listItem-largeImage > .listItem-bottomoverview {
+    -webkit-box-orient: vertical;
+    /* jellyfin-web hides it on a wide window. */
+    display: -webkit-box !important;
+    -webkit-line-clamp: 4;
+    line-height: 1.5;
+    margin: 0 .25em .4em;
+    overflow: hidden;
+    padding: 0;
+}
+
+.listItem-bottomoverview p {
+    margin: 0;
+}
+
+.layout-desktop .listItem-largeImage .listViewUserDataButtons {
+    font-size: small;
+    padding-top: .7em;
+}
+
+.listItemImageButton {
+    background: rgb(247 239 230 / .94) !important;
+    border: 0;
+    box-shadow: var(--cozy-shadow);
+    color: var(--cozy-ink) !important;
+    font-size: 62%;
+    transition: transform var(--cozy-motion);
+}
+
+.listItemImageButton:hover {
+    transform: scale(1.1);
+}
+
+/* An album's songs, on one sheet. */
+#childrenContent:has(.listItem[data-type="Audio"]), .programGuideSection {
+    background: var(--cozy-panel);
+    border: 1px solid var(--cozy-line);
+    border-radius: var(--cozy-radius);
+    padding: .5em;
+}
+
+/* ---- Clock ---- */
+
+.cozyClock {
+    position: fixed;
+    top: var(--mac-titlebar-height, 0px);
+    height: var(--cozy-bar-height);
+    display: flex;
+    align-items: center;
+    /* Over the app bar, under the drawer and dialogs. */
+    z-index: 1101;
+    pointer-events: none;
+    color: var(--cozy-ivory);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-shadow: var(--cozy-text-shadow);
+}
+
+.cozyClock-left {
+    left: 1.2em;
+}
+
+.cozyClock-right {
+    right: 1.2em;
+}
+
+.cozy-clock-left .MuiAppBar-root > .MuiToolbar-root:first-child,
+.cozy-clock-left .skinHeader:not(.osdHeader) .headerTop {
+    padding-left: 6.5em;
+}
+
+.cozy-clock-right .MuiAppBar-root > .MuiToolbar-root:first-child,
+.cozy-clock-right .skinHeader:not(.osdHeader) .headerTop {
+    padding-right: 6.5em;
+}
+
+/* Not over the picture. */
+body:is(:has(.videoPlayerContainer-onTop), :has(.videoOsd-appBar)) .cozyClock {
+    display: none;
+}
+
+/* ---- Buttons and fields ---- */
+
+.raised, .fab, .button-submit, .button-delete, a[data-role=button],
+.MuiButton-contained, .MuiButton-outlined {
+    font-weight: 600;
+    transition: background var(--cozy-motion);
+}
+
+/* A button inside a group shares the group's outline. */
+.raised, .fab, .button-submit, .button-delete, a[data-role=button],
+.MuiButton-root:not(.MuiButtonGroup-grouped),
+.MuiButtonGroup-contained {
+    border-radius: var(--cozy-pill-radius);
+}
+
+.fab {
+    border-radius: 50%;
+}
+
+.raised:active, .button-submit:active, .detailButton:active {
+    transform: scale(.98);
+}
+
+.MuiButtonGroup-contained {
+    overflow: hidden;
+}
+
+.MuiButtonGroup-outlined > * {
+    border-color: transparent !important;
+}
+
+.button-submit, .MuiButton-containedPrimary {
+    background: var(--cozy-ivory);
+    color: var(--cozy-ink);
+}
+
+.button-submit:hover, .button-submit:focus,
+.MuiButton-containedPrimary:hover {
+    background: #fff;
+    color: var(--cozy-ink);
+}
+
+/* Save stays in reach on the long preference pages. */
+.userPreferencesPage .button-submit {
+    bottom: 1em;
+    box-shadow: 0 .75em 2em 2em var(--cozy-bg);
+    position: sticky;
+    z-index: 2;
+}
+
+/* The loading circle. */
+.mdl-spinner__layer {
+    border-color: var(--cozy-copper);
+}
+
+.emby-input, .emby-textarea, .emby-select-withcolor {
+    border: 1px solid rgb(247 239 230 / .16);
+    border-radius: var(--cozy-radius-small);
+    padding: .55em .7em;
+}
+
+.emby-input:hover, .emby-textarea:hover, .emby-select-withcolor:hover {
+    border-color: rgb(247 239 230 / .42);
+}
+
+.emby-input:focus, .emby-textarea:focus, .emby-select-withcolor:focus {
+    border-color: var(--cozy-copper) !important;
+    outline: 1px solid var(--cozy-copper);
+}
+
+.emby-select-withcolor, .emby-select-withcolor > option {
+    background: var(--cozy-raised);
+}
+
+.MuiOutlinedInput-root, .MuiFilledInput-root {
+    border-radius: .7em;
+}
+
+.MuiFilledInput-root {
+    border: 1px solid rgb(247 239 230 / .16);
+}
+
+.MuiFilledInput-root::before, .MuiFilledInput-root::after {
+    display: none;
+}
+
+.checkboxOutline:not(.multiSelectCheckboxOutline) {
+    border-radius: .375em;
+}
+
+.searchfields-txtSearch {
+    border-radius: 99em;
+    padding: .75em 1.5em;
+}
+
+.collapseContent {
+    background-color: transparent;
+}
+
+/* ---- Menus and dialogs ---- */
+
+.dialog:not(.dialog-fullscreen, .dialog-fullscreen-lowres),
+.actionSheet,
+.MuiMenu-paper, .MuiPopover-paper, .MuiDialog-paper, .MuiAutocomplete-paper {
+    background: var(--cozy-glass) !important;
+    backdrop-filter: var(--cozy-blur);
+    border: 1px solid var(--cozy-line);
+    border-radius: 1rem !important;
+    box-shadow: var(--cozy-shadow-lifted);
+    overflow: hidden;
+}
+
+/* Off the button that opened it. */
+.MuiPopover-paper[style*="transform-origin"][style*=" 0px;"] {
+    margin-top: .5rem;
+}
+
+.MuiMenu-list {
+    padding: .375em;
+}
+
+.dialog-fullscreen, .dialog-fullscreen-lowres {
+    background: var(--cozy-bg);
+}
+
+.formDialogHeader:not(.formDialogHeader-clear),
+.formDialogFooter:not(.formDialogFooter-clear) {
+    background-color: transparent;
+}
+
+.formDialogHeaderTitle {
+    text-align: center;
+}
+
+.dialogBackdropOpened, .MuiBackdrop-root:not(.MuiBackdrop-invisible) {
+    background-color: rgb(12 9 8 / .66) !important;
+}
+
+.actionSheetContent {
+    padding: .4em;
+}
+
+.actionSheetMenuItem, .MuiMenuItem-root {
+    border-radius: var(--cozy-radius-small);
+}
+
+.actionSheetMenuItem:hover, .MuiMenuItem-root:hover {
+    background: rgb(247 239 230 / .12);
+}
+
+/* The chosen entry is filled, in place of a check mark. */
+.actionSheetMenuItem:has(.listItemIcon.check:not([style*="hidden"])) {
+    background: var(--cozy-ivory);
+    color: var(--cozy-ink);
+}
+
+.actionSheetMenuItem:has(.listItemIcon.check:not([style*="hidden"])) :is(.listItemBodyText, .listItemIcon) {
+    color: inherit;
+}
+
+.toast {
+    background: var(--cozy-raised-hover);
+    border-radius: 99em;
+    padding-inline: 1.6em;
+}
+
+/* ---- Item details: the picture fills the window, the title is centred ---- */
+
+.layout-desktop #itemDetailPage {
+    /* What shows below the picture: more of it on seasons and episodes. */
+    --cozy-below: 41vh;
+}
+
+.layout-desktop #itemDetailPage:is(:has(.subtitle), :has(.musicParentName), :has(.detailImageContainer :is(.backdropCard, .squareCard))) {
+    --cozy-below: 87vh;
+}
+
+/* Music playing takes a bar at the bottom of the window. */
+.layout-desktop body:has(> audio[src]) #itemDetailPage {
+    --cozy-below: 46vh;
+}
+
+.layout-desktop .itemBackdrop {
+    background-size: 0 0;
+    display: block !important;
+    height: calc(100vh - var(--cozy-below));
+}
+
+/* With library backdrops off, the picture is the page's own. Its box only
+   makes room; this draws it at full height, behind the text. */
+.layout-desktop .itemBackdrop::before {
+    background-image: inherit;
+    background-position: 50% 20%;
+    background-size: cover;
+    content: "";
+    height: 88vh;
+    inset: calc(-1 * var(--cozy-bar-height)) 0 auto;
+    mask-image: linear-gradient(rgb(0 0 0 / .85) 45%, transparent);
+    position: absolute;
+    z-index: -1;
+}
+
+.layout-desktop #itemDetailPage:is(:has(.subtitle), :has(.musicParentName), :has(.detailImageContainer .squareCard)) .itemBackdrop::before {
+    opacity: .3;
+}
+
+.layout-desktop:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
+    opacity: 1;
+}
+
+.layout-desktop:has(#itemDetailPage:not(.hide) :is(.subtitle, .musicParentName, .detailImageContainer .squareCard)) .backgroundContainer.withBackdrop {
+    background: linear-gradient(rgb(20 16 14 / .72), var(--cozy-bg) 85%);
+}
+
+.layout-desktop .detailLogo {
+    background-position: bottom;
+    height: 25vh;
+    inset-inline: 30%;
+    margin: 0;
+    /* Up from the ribbon's end, by the height of the facts and buttons. */
+    top: calc(100vh - var(--cozy-below) + 25vh - 7em);
+    transform: translateY(-100%);
+    width: 40%;
+}
+
+.layout-desktop .detailPageWrapperContainer {
+    background: linear-gradient(transparent, rgb(20 16 14 / .85) 50vh);
+    margin-top: 0;
+    min-height: 46vh;
+    padding-top: 0;
+}
+
+.layout-desktop .detailPagePrimaryContainer {
+    align-items: center;
+    background: none;
+    display: flex;
+    flex-direction: column;
+}
+
+.layout-desktop .detailRibbon {
+    background: none;
+    box-sizing: border-box;
+    flex-direction: column;
+    height: auto;
+    justify-content: flex-end;
+    margin-top: 0;
+    min-height: 25vh;
+    padding-inline: var(--cozy-side) !important;
+    width: 100%;
+}
+
+.layout-desktop .detailRibbon .infoWrapper {
+    align-content: end;
+    display: grid;
+    flex: none;
+    justify-items: center;
+    padding: 0;
+    text-align: center;
+}
+
+.layout-desktop .detailPagePrimaryContent {
+    box-sizing: border-box;
+    padding-inline: var(--cozy-side) !important;
+    padding-top: 0;
+    width: 100%;
+}
+
+/* The backdrop stands in for a poster. Episodes and music keep their picture. */
+.layout-desktop .detailImageContainer .card {
+    display: none;
+    float: none;
+    inset: auto;
+    margin: 0 auto 1.2em;
+    position: relative;
+    width: 24vh;
+}
+
+.layout-desktop .detailImageContainer .card:is(.backdropCard, .squareCard),
+.layout-desktop .detailImageContainer .card:has(.book, .person, .album, .queue, .live_tv) {
+    display: block;
+}
+
+.layout-desktop .detailImageContainer .card.backdropCard {
+    width: 42vh;
+}
+
+/* The logo, where there is one, is the title. jellyfin-web leaves it out of a
+   narrow window. */
+.layout-desktop .detailLogo:not(.hide) {
+    display: block;
+}
+
+.layout-desktop .detailLogo:not(.hide) ~ .detailPageWrapperContainer h1.itemName:not(:has(~ .subtitle)) {
+    display: none;
+}
+
+.layout-desktop #itemDetailPage:has(.subtitle, .musicParentName, .detailImageContainer .squareCard) .detailLogo {
+    display: none;
+}
+
+.layout-desktop .nameContainer > h1 {
+    font-size: 3.6em;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.1;
+    margin: 0 0 .25em;
+    text-shadow: 0 .05em .6em rgb(0 0 0 / .5);
+    text-wrap: balance;
+}
+
+.layout-desktop .nameContainer > .subtitle {
+    font-size: 1.7em;
+    font-weight: 600;
+    margin: 0 0 .6em;
+}
+
+.layout-desktop .itemMiscInfo {
+    font-size: 1.05em;
+    justify-content: center;
+    margin-bottom: .7em;
+}
+
+.mediaInfoOfficialRating {
+    border: 1px solid rgb(247 239 230 / .4);
+    border-radius: .35em;
+    font-size: .8em;
+    font-weight: 600;
+    padding-block: .1em;
+}
+
+.layout-desktop .mainDetailButtons {
+    align-items: center;
+    font-size: 1rem;
+    gap: .6em;
+    justify-content: center;
+    margin: .3em 0 0;
+}
+
+.layout-desktop .detailButton {
+    background: none;
+    border-radius: 50%;
+    color: var(--cozy-ivory);
+    margin: 0;
+    padding: .7em !important;
+    transition: background var(--cozy-motion), color var(--cozy-motion);
+}
+
+.layout-desktop .detailButton-content {
+    flex-direction: row;
+}
+
+.layout-desktop .detailButton:hover {
+    background: var(--cozy-ivory);
+    color: var(--cozy-ink);
+}
+
+/* Play and Resume carry their own (translated) name as their title. */
+.layout-desktop .detailButton.btnPlay {
+    background: var(--cozy-ivory);
+    border-radius: 99em;
+    color: var(--cozy-ink);
+    flex-direction: row;
+    justify-content: center;
+    margin-inline-end: .5em;
+    min-height: 3em;
+    min-width: 10em;
+    padding-inline: 1.2em 1.6em !important;
+}
+
+.layout-desktop .detailButton.btnPlay:hover {
+    background: #fff;
+}
+
+.layout-desktop .detailButton.btnPlay::after {
+    content: attr(title);
+    font-weight: 700;
+    margin-inline-start: .4em;
+}
+
+/* Under the title: overview, then facts beside the track choices. */
+.layout-desktop #itemDetailPage .detailSection {
+    column-gap: 2em;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin: 1.5em 0 0;
+    max-width: none;
+    row-gap: 1.4em;
+}
+
+.layout-desktop #itemDetailPage .detailSection > * {
+    grid-column: 1 / -1;
+    margin-block: 0;
+    order: 5;
+}
+
+.layout-desktop #itemDetailPage .detailSection > .detailSectionContent {
+    order: 1;
+}
+
+.layout-desktop #itemDetailPage .detailSection > .itemDetailsGroup {
+    order: 2;
+}
+
+.layout-desktop #itemDetailPage .detailSection > .trackSelections {
+    max-width: none;
+    order: 3;
+}
+
+.layout-desktop #itemDetailPage .detailSection:has(> .trackSelections:not(.hide)):has(> .itemDetailsGroup > :not(:empty, .hide)) > .itemDetailsGroup {
+    grid-column: 1;
+}
+
+.layout-desktop #itemDetailPage .detailSection:has(> .trackSelections:not(.hide)):has(> .itemDetailsGroup > :not(:empty, .hide)) > .trackSelections {
+    grid-column: 2;
+}
+
+.layout-desktop .detailSection > .itemDetailsGroup:not(:has(> :not(:empty, .hide))) {
+    display: none;
+}
+
+.layout-desktop :is(.itemDetailsGroup, .trackSelections) {
+    align-self: start;
+    background: var(--cozy-panel);
+    border: 1px solid var(--cozy-line);
+    border-radius: var(--cozy-radius);
+    overflow: hidden;
+}
+
+.layout-desktop .itemDetailsGroup > :not(:empty) {
+    align-items: baseline;
+    box-sizing: border-box;
+    margin: 0;
+    max-width: none;
+    padding: .6em 1em;
+}
+
+.layout-desktop .itemDetailsGroup > :not(:empty) + :not(:empty) {
+    border-top: 1px solid var(--cozy-line);
+}
+
+.layout-desktop .detailsGroupItem > .label {
+    color: var(--cozy-ivory);
+    font-weight: 600;
+}
+
+.layout-desktop .trackSelections {
+    padding: .8em 1em;
+}
+
+.layout-desktop .trackSelections .selectContainer {
+    margin: 0;
+    max-width: none;
+}
+
+.tagline {
+    font-size: 1.3em;
+    font-style: italic;
+    font-weight: 400;
+    margin: 0 0 .4em;
+}
+
+.overview {
+    color: rgb(247 239 230 / .86);
+    line-height: 1.6;
+    max-width: 75em;
+}
+
+/* Links to other sites, as tags. */
+.itemExternalLinks {
+    color: transparent;
+}
+
+.itemExternalLinks > .button-link {
+    background: var(--cozy-raised);
+    border-radius: .375em;
+    color: var(--cozy-ivory);
+    padding: .15em .55em;
+    text-decoration: none;
+}
+
+.itemExternalLinks > .button-link:hover {
+    background: var(--cozy-ivory);
+    color: var(--cozy-ink) !important;
+}
+
+.layout-desktop .detailPageSecondaryContainer {
+    background: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4em;
+    margin-top: 1.4em;
+    padding-top: 0;
+}
+
+.layout-desktop .detailPageSecondaryContainer > * {
+    margin-block: 0;
+}
+
+/* ---- Sign in ---- */
+
+#loginPage .padded-left.padded-right,
+#selectServerPage .padded-left.padded-right {
+    margin-inline: auto;
+}
+
+.layout-desktop #loginPage:not(.hide) {
+    align-items: center;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    margin-top: calc(-1 * var(--cozy-bar-height));
+    min-height: 100vh;
+    padding: var(--cozy-bar-height) 1em 1em;
+}
+
+.layout-desktop #loginPage > .padded-left.padded-right {
+    backdrop-filter: var(--cozy-blur);
+    background: var(--cozy-glass);
+    border: 1px solid var(--cozy-line);
+    border-radius: 1.25em;
+    box-shadow: var(--cozy-shadow);
+    box-sizing: border-box;
+    padding: 2em !important;
+    width: min(28em, 100%);
+}
+
+.layout-desktop #loginPage > .padded-left.padded-right:has(.visualLoginForm:not(.hide)) {
+    width: min(44em, 100%);
+}
+
+.layout-desktop #loginPage :is(.manualLoginForm, .visualLoginForm) {
+    margin: 0;
+    max-width: none;
+}
+
+.layout-desktop #loginPage :is(.manualLoginForm .sectionTitle, .visualLoginForm > h1) {
+    font-size: 1.875em;
+    font-weight: 800;
+    margin-top: 0;
+    text-align: center;
+}
+
+/* The profiles are their own screen: large round pictures over the darkened
+   backdrop, with no card around them. */
+.layout-desktop #loginPage:not(.hide):has(.visualLoginForm:not(.hide)) {
+    background: radial-gradient(ellipse at 50% 30%, rgb(58 40 30 / .82), rgb(20 16 14 / .94) 70%);
+}
+
+.layout-desktop #loginPage > .padded-left.padded-right:has(.visualLoginForm:not(.hide)) {
+    backdrop-filter: none;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    width: min(72em, 100%);
+}
+
+.layout-desktop #loginPage .visualLoginForm:not(.hide) > h1 {
+    font-size: 3em;
+    margin-bottom: 1.2em;
+}
+
+.layout-desktop #divUsers {
+    gap: 1em 1.5em;
+    justify-content: center;
+}
+
+.layout-desktop #divUsers .card {
+    margin: 0;
+    width: 11em;
+}
+
+.layout-desktop #divUsers .cardBox {
+    margin: 0;
+}
+
+.layout-desktop #divUsers :is(.cardScalable, .cardPadder, .cardContent, .cardImageContainer) {
+    border-radius: 50%;
+}
+
+.layout-desktop #divUsers .cardScalable {
+    background: var(--cozy-raised);
+    box-shadow: var(--cozy-shadow);
+    transition: transform var(--cozy-motion), box-shadow var(--cozy-motion);
+}
+
+/* A profile without a picture: jellyfin-web's person icon on copper. */
+.layout-desktop #divUsers .defaultCardBackground {
+    background: linear-gradient(145deg, var(--cozy-copper), #7a4a35);
+    color: var(--cozy-ink);
+}
+
+.layout-desktop #divUsers .cardText {
+    color: var(--cozy-dim);
+    font-size: 1.15em;
+    padding-top: .9em;
+    transition: color var(--cozy-motion);
+}
+
+.layout-desktop #divUsers .card:is(:hover, :focus-visible) .cardScalable {
+    box-shadow: 0 0 0 .22em var(--cozy-ivory), var(--cozy-shadow-lifted);
+    transform: scale(1.08);
+}
+
+.layout-desktop #divUsers .card:is(:hover, :focus-visible) .cardText {
+    color: var(--cozy-ivory);
+    font-weight: 700;
+}
+
+.layout-desktop #divUsers .card:focus-visible {
+    outline: none;
+}
+
+.layout-desktop #loginPage .visualLoginForm:not(.hide) ~ .readOnlyContent {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75em;
+    justify-content: center;
+    margin-top: 3.5em !important;
+}
+
+.layout-desktop #loginPage .visualLoginForm:not(.hide) ~ .readOnlyContent > button:not(.hide) {
+    background: none;
+    border: 1px solid rgb(247 239 230 / .28);
+    color: var(--cozy-dim);
+    margin: 0;
+    padding: .7em 1.4em;
+    width: auto;
+}
+
+.layout-desktop #loginPage .visualLoginForm:not(.hide) ~ .readOnlyContent > button:is(:hover, :focus-visible) {
+    background: var(--cozy-ivory);
+    border-color: var(--cozy-ivory);
+    color: var(--cozy-ink);
+}
+
+.layout-desktop #loginPage .visualLoginForm:not(.hide) ~ .readOnlyContent > .loginDisclaimerContainer {
+    color: var(--cozy-dim);
+    flex-basis: 100%;
+    font-size: .85em;
+    margin-inline: auto;
+    max-width: 48em;
+}
+
+/* ---- Player controls ---- */
+
+.videoOsdBottom {
+    background: linear-gradient(transparent, rgb(15 11 9 / .88));
+}
+
+.skinHeader-withBackground.osdHeader {
+    background: linear-gradient(rgb(15 11 9 / .8), transparent);
+}
+
+.osdHeader .MuiToolbar-root {
+    align-items: center;
+    min-height: 5rem;
+    padding-inline: .8em;
+}
+
+/* The empty app bar lies across the picture otherwise. */
+body:is(:has(.videoPlayerContainer-onTop), :has(.videoOsd-appBar)) .MuiAppBar-root,
+body:is(:has(.videoPlayerContainer-onTop), :has(.videoOsd-appBar)) .MuiAppBar-root + div[aria-hidden="true"] {
+    display: none;
+}
+
+.osdTitle {
+    font-weight: 700;
+}
+
+/* The seek bar runs along the bottom, below the buttons. */
+.videoOsdBottom-maincontrols .osdControls {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.videoOsdBottom-maincontrols .btnPause {
+    font-size: 2em;
+}
+
+.startTimeText, .endTimeText, .positionTime, .runtime {
+    font-variant-numeric: tabular-nums;
+}
+
+.mdl-slider::-webkit-slider-thumb {
+    background: var(--cozy-ivory);
+}
+
+.mdl-slider-background-flex {
+    background: rgb(247 239 230 / .26);
+    border-radius: 99em;
+    height: .4em;
+    margin-top: -.2em;
+}
+
+.mdl-slider-background-lower, .sliderMarker.watched {
+    background-color: var(--cozy-copper);
+}
+
+.sliderBubble {
+    background: var(--cozy-raised);
+    border: 1px solid var(--cozy-line);
+    border-radius: var(--cozy-radius);
+    overflow: hidden;
+}
+
+.skip-button {
+    background: var(--cozy-ivory);
+    border-radius: 99em;
+    color: var(--cozy-ink);
+    font-weight: 600;
+}
+
+.skip-button:hover {
+    background: #fff;
+}
+
+.upNextContainer {
+    backdrop-filter: var(--cozy-blur);
+    background: var(--cozy-glass);
+    border: 1px solid var(--cozy-line);
+    border-radius: 1.2em;
+}
+
+.playerStats, .iconOsd {
+    backdrop-filter: var(--cozy-blur);
+    background: var(--cozy-glass);
+    border-radius: var(--cozy-radius);
+}
+
+/* ---- Music ---- */
+
+.nowPlayingBarTop, .appfooter {
+    backdrop-filter: var(--cozy-blur);
+    background: var(--cozy-glass);
+}
+
+.nowPlayingBar .nowPlayingImage {
+    border-radius: .375em;
+}
+
+.nowPlayingPageImage {
+    border-radius: var(--cozy-radius);
+    box-shadow: var(--cozy-shadow);
+}
+
+.layout-desktop .nowPlayingInfoContainer {
+    background: var(--cozy-panel);
+    border: 1px solid var(--cozy-line);
+    border-radius: 1.25em;
+    box-sizing: border-box;
+    padding: 1em;
+}
+
+.lyricsLine {
+    font-size: 2em;
+    font-weight: 600;
+    text-align: center;
+    transition: transform var(--cozy-motion);
+}
+
+.pastLyric, .futureLyric {
+    font-weight: 400;
+    transform: scale(.85);
+}
+
+.pastLyric {
+    opacity: .45;
+}
+
+/* ---- Live TV guide ---- */
+
+.channelPrograms, .programCell {
+    background-color: transparent !important;
+    border-color: transparent;
+}
+
+.guideProgramName {
+    background: rgb(247 239 230 / .06);
+    border-radius: .375em;
+    height: calc(100% - .7em);
+    margin: .35em 0 .35em .7em;
+}
+
+.programCell-active .guideProgramName {
+    background: rgb(247 239 230 / .16);
+}
+
+.guide-channelHeaderCell {
+    border-radius: var(--cozy-radius-small);
+}
+
+/* ---- Custom CSS is locked while CozyTheme is on ---- */
+
+/* The saved text stays in its field, so saving the page keeps it. */
+.MuiFormControl-root:has(> #display-settings-custom-css-description),
+.MuiFormControl-root:has(> #display-settings-disable-css-description),
+.inputContainer:has(#txtLocalCustomCss),
+.checkboxContainer:has(#chkDisableCustomCss) {
+    interactivity: inert;
+}
+
+.MuiFormControl-root:has(> #display-settings-custom-css-description) > *,
+.MuiFormControl-root:has(> #display-settings-disable-css-description) > *,
+.inputContainer:has(#txtLocalCustomCss) > *,
+.checkboxContainer:has(#chkDisableCustomCss) > * {
+    opacity: .45;
+}
+
+.MuiFormControl-root:has(> #display-settings-custom-css-description)::after,
+.inputContainer:has(#txtLocalCustomCss)::after {
+    color: var(--cozy-ivory);
+    content: "Locked while CozyTheme is on. Your CSS is kept; turn CozyTheme off in Client Settings to use it.";
+    font-weight: 700;
+    margin-top: .6em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --cozy-motion: 0s;
+    }
+
+    .cardOverlayContainer::after {
+        display: none;
+    }
+
+    .cardImageContainer, .MuiAppBar-root::before, .MuiAppBar-root::after {
+        transition: none;
+    }
+}

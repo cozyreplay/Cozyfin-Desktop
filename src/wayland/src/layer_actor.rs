@@ -10,9 +10,11 @@ use tokio::sync::Notify;
 use wayland_client::QueueHandle;
 use wayland_protocols::wp::linux_dmabuf::zv1::client::zwp_linux_dmabuf_v1::ZwpLinuxDmabufV1;
 
-use jfn_gpu_paint::{FrameSize as PhysicalSize, Pixels, PresentFailed, SharedTexture, Surfaces};
-use jfn_platform_abi::{
-    Ack, DetachError, FrameRetry, FrameSource, JfnRect, Unrepresentable, Visibility,
+use cozyfin_gpu_paint::{
+    FrameSize as PhysicalSize, Pixels, PresentFailed, SharedTexture, Surfaces,
+};
+use cozyfin_platform_abi::{
+    Ack, CozyfinRect, DetachError, FrameRetry, FrameSource, Unrepresentable, Visibility,
     VisibilityCommit,
 };
 
@@ -53,7 +55,7 @@ struct ShmRect {
 
 struct GpuPayload {
     pixels: Vec<u8>,
-    dirty: Vec<JfnRect>,
+    dirty: Vec<CozyfinRect>,
     width: u32,
     height: u32,
     stride: u32,
@@ -70,7 +72,7 @@ struct ShmPayload {
 /// regions that changed, and the geometry both are read against.
 struct SoftwareFrame<'a> {
     pixels: &'a [u8],
-    dirty: &'a [JfnRect],
+    dirty: &'a [CozyfinRect],
     width: i32,
     height: i32,
     stride: usize,
@@ -79,7 +81,7 @@ struct SoftwareFrame<'a> {
 impl<'a> SoftwareFrame<'a> {
     fn new(
         pixels: &'a [u8],
-        dirty: &'a [JfnRect],
+        dirty: &'a [CozyfinRect],
         width: i32,
         height: i32,
     ) -> Result<Self, DrawError> {
@@ -405,7 +407,7 @@ impl LayerActor {
         pixels: &[u8],
         width: i32,
         height: i32,
-        dirty: &[JfnRect],
+        dirty: &[CozyfinRect],
         source: Arc<dyn FrameSource>,
     ) {
         match SoftwareFrame::new(pixels, dirty, width, height) {
@@ -506,7 +508,7 @@ struct ShmShadow {
 enum Backend {
     Gpu {
         gpu: Arc<Surfaces>,
-        painter: Option<Box<jfn_gpu_paint::Surface>>,
+        painter: Option<Box<cozyfin_gpu_paint::Surface>>,
     },
     Shm {
         shadow: ShmShadow,
@@ -926,8 +928,8 @@ fn compose_shm_shadow(shadow: &mut ShmShadow, payload: &ShmPayload) -> Result<()
     apply_dirty_to_shadow(&mut shadow.pixels, width, &payload.rects)
 }
 
-fn copy_dirty_rect(frame: &SoftwareFrame<'_>, rect: &JfnRect) -> Option<ShmRect> {
-    let JfnRect { x, y, w, h } = rect.clamped(frame.width, frame.height)?;
+fn copy_dirty_rect(frame: &SoftwareFrame<'_>, rect: &CozyfinRect) -> Option<ShmRect> {
+    let CozyfinRect { x, y, w, h } = rect.clamped(frame.width, frame.height)?;
     let row_bytes = w as usize * 4;
     let mut pixels = Vec::with_capacity(row_bytes * h as usize);
     for row in 0..h as usize {
@@ -982,8 +984,8 @@ mod tests {
         }
     }
 
-    fn rect(x: i32, y: i32, w: i32, h: i32) -> JfnRect {
-        JfnRect { x, y, w, h }
+    fn rect(x: i32, y: i32, w: i32, h: i32) -> CozyfinRect {
+        CozyfinRect { x, y, w, h }
     }
 
     #[test]
@@ -1115,9 +1117,9 @@ mod tests {
         SharedTexture::new(
             size,
             size,
-            jfn_gpu_paint::DmabufFormat::Bgra8,
+            cozyfin_gpu_paint::DmabufFormat::Bgra8,
             0,
-            vec![jfn_gpu_paint::DmabufPlane {
+            vec![cozyfin_gpu_paint::DmabufPlane {
                 fd,
                 offset: 0,
                 stride: 0,

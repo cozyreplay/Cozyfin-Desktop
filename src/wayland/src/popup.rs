@@ -1,5 +1,5 @@
-use jfn_linux_util::menu::MenuInputEvent;
-use jfn_platform_abi::{
+use cozyfin_linux_util::menu::MenuInputEvent;
+use cozyfin_platform_abi::{
     Generation, LogicalSize, MenuClose, MenuHandle, MenuHost, MenuMetrics, MenuOpenError,
     MenuOutcome, MenuPaint, MenuPlacement, MenuShutdownError, PopupSurface, WindowBasis,
 };
@@ -71,14 +71,17 @@ pub struct WlMenuHost {
     pub(crate) rt: &'static WlRuntime,
 }
 impl MenuHost for WlMenuHost {
-    fn open(&self, request: jfn_platform_abi::MenuRequest) -> Result<MenuHandle, MenuOpenError> {
+    fn open(
+        &self,
+        request: cozyfin_platform_abi::MenuRequest,
+    ) -> Result<MenuHandle, MenuOpenError> {
         let Some(menu) = self.rt.menu() else {
             request.on_selected.resolve(MenuOutcome::Dismissed);
             return Err(MenuOpenError::EngineUnavailable);
         };
         menu.open_triggered(request, self.rt.seat().last_input_serial())
     }
-    fn hide(&self, handle: MenuHandle) -> Result<(), jfn_platform_abi::MenuHideError> {
+    fn hide(&self, handle: MenuHandle) -> Result<(), cozyfin_platform_abi::MenuHideError> {
         self.rt.menu().map_or(Ok(()), |menu| menu.hide(handle))
     }
     fn shutdown(&self) -> Result<(), MenuShutdownError> {

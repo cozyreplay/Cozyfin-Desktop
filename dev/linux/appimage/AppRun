@@ -13,4 +13,4 @@ export GNUTLS_SYSTEM_PRIORITY_FILE="${HERE}/usr/share/crypto-policies/DEFAULT/gn
 # libs are not bundled and resolve from the host).
 export LD_LIBRARY_PATH="${HERE}/usr/lib:${HERE}/usr/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-exec "${HERE}/usr/bin/jellium-desktop" "$@"
+exec "${HERE}/usr/bin/cozyfin-desktop" "$@"

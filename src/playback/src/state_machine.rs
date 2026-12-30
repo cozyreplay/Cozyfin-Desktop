@@ -1,6 +1,6 @@
 //! Pure deterministic state machine. No threads, globals, or I/O.
 
-use jfn_mpv::api::TrackSelection;
+use cozyfin_mpv::api::TrackSelection;
 
 use crate::types::{
     EndReason, MediaType, PlaybackAction, PlaybackBufferedRange, PlaybackEvent, PlaybackEventKind,
@@ -93,6 +93,18 @@ impl PlaybackStateMachine {
         vec![PlaybackEvent::new(PlaybackEventKind::TrackLoaded)]
     }
 
+    /// Ends a load whose file mpv has not opened yet. mpv may never report an
+    /// end for it, and the one it does report looks like the end of the file
+    /// the load was replacing. Anything already open ends with its own event.
+    pub fn on_stop_requested(&mut self) -> Vec<PlaybackEvent> {
+        if !self.pending_load {
+            return vec![];
+        }
+        self.pending_load = false;
+        self.requested_tracks = None;
+        self.on_end_file(EndReason::Canceled, String::new())
+    }
+
     pub fn on_pause_changed(&mut self, paused: bool) -> Vec<PlaybackEvent> {
         if self.s.presence == PlayerPresence::None {
             return vec![];
@@ -134,6 +146,11 @@ impl PlaybackStateMachine {
 
     pub fn on_end_file(&mut self, reason: EndReason, error_message: String) -> Vec<PlaybackEvent> {
         let mut out = vec![];
+
+        // The end of a load `on_stop_requested` has already ended.
+        if reason == EndReason::Canceled && self.s.phase == PlaybackPhase::Stopped {
+            return out;
+        }
 
         if self.s.seeking {
             self.s.seeking = false;
@@ -357,7 +374,7 @@ fn apply_buffering_change(sm: &mut PlaybackStateMachine) -> Vec<PlaybackEvent> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jfn_mpv::api::AudioSelection;
+    use cozyfin_mpv::api::AudioSelection;
 
     fn tracks(audio: i64) -> TrackSelection {
         TrackSelection {
@@ -556,6 +573,52 @@ mod tests {
         let out = sm.on_end_file(EndReason::Canceled, String::new());
         assert!(!has(&out, PlaybackEventKind::Canceled));
         assert_eq!(sm.snapshot().phase, PlaybackPhase::Starting);
+    }
+
+    #[test]
+    fn stop_ends_a_load_that_mpv_has_not_opened() {
+        let mut sm = PlaybackStateMachine::new();
+        sm.on_load_starting("item-A".into(), tracks(2));
+        let out = sm.on_stop_requested();
+        assert!(has(&out, PlaybackEventKind::Canceled));
+        assert_eq!(sm.snapshot().phase, PlaybackPhase::Stopped);
+        assert_eq!(sm.snapshot().presence, PlayerPresence::None);
+
+        // mpv's own report of the same end adds nothing.
+        assert!(
+            sm.on_end_file(EndReason::Canceled, String::new())
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn load_after_a_stopped_load_applies_its_own_tracks() {
+        let mut sm = PlaybackStateMachine::new();
+        sm.on_load_starting("item-A".into(), tracks(2));
+        sm.on_stop_requested();
+        sm.on_load_starting("item-B".into(), tracks(3));
+        // The end of A arrives late.
+        assert!(
+            sm.on_end_file(EndReason::Canceled, String::new())
+                .is_empty()
+        );
+        assert_eq!(sm.snapshot().phase, PlaybackPhase::Starting);
+        sm.on_file_loaded();
+        assert_eq!(
+            sm.consume_actions(),
+            [PlaybackAction::ApplyTrackSelectionAndPlay(tracks(3))]
+        );
+    }
+
+    #[test]
+    fn stop_of_an_open_file_waits_for_its_end() {
+        let mut sm = PlaybackStateMachine::new();
+        sm.on_load_starting(String::new(), tracks(2));
+        sm.on_file_loaded();
+        assert!(sm.on_stop_requested().is_empty());
+        assert_eq!(sm.snapshot().phase, PlaybackPhase::Starting);
+        let out = sm.on_end_file(EndReason::Canceled, String::new());
+        assert!(has(&out, PlaybackEventKind::Canceled));
     }
 
     #[test]

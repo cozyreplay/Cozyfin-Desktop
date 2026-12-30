@@ -78,7 +78,7 @@ fn make_colors_dir() -> Result<PathBuf, PaletteError> {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
         .filter(|dir| !dir.is_empty())
         .ok_or(PaletteError::RuntimeDirUnset)?;
-    let dir = PathBuf::from(runtime).join("jellium-desktop");
+    let dir = PathBuf::from(runtime).join("cozyfin-desktop");
     let made = fs::create_dir_all(&dir)
         .and_then(|()| fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)));
     match made {
@@ -99,7 +99,7 @@ pub fn init(rt: &crate::runtime::WlRuntime) -> Result<(), PaletteError> {
 pub fn set_color(
     rt: &crate::runtime::WlRuntime,
     titlebar: &OrgKdeKwinServerDecorationPalette,
-    color: jfn_color::Rgb,
+    color: cozyfin_color::Rgb,
 ) -> Result<(), PaletteError> {
     let [_, r, g, b] = color.packed().to_be_bytes();
 
@@ -108,7 +108,7 @@ pub fn set_color(
 
     let path = state
         .colors_dir
-        .join(format!("JelliumDesktop-{:06x}.colors", color.packed()));
+        .join(format!("CozyfinDesktop-{:06x}.colors", color.packed()));
     if state.current_path.as_ref() == Some(&path) {
         return Ok(());
     }

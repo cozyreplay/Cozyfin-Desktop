@@ -38,7 +38,7 @@ pub fn run(args: &PackageArgs) -> Result<()> {
     let prefix = install::run(&args.install)?;
 
     let arch = current_arch();
-    let name = format!("JelliumDesktop-{}-{}-{}", ver.full, TARGET.os_slug, arch);
+    let name = format!("CozyfinDesktop-{}-{}-{}", ver.full, TARGET.os_slug, arch);
     let out = dist.join(format!("{name}.{}", TARGET.ext));
     match std::fs::remove_file(&out) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => {

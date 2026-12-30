@@ -3,7 +3,7 @@ use crate::input::State;
 use crate::protocol::InputTarget;
 use crate::window_state::Superseded;
 use crate::wl_state::{DrawError, draw_from_pixels};
-use jfn_platform_abi::{Generation, LogicalSize, MenuPaint, MenuPlacement, WindowPoint};
+use cozyfin_platform_abi::{Generation, LogicalSize, MenuPaint, MenuPlacement, WindowPoint};
 use smithay_client_toolkit::compositor::Surface;
 use smithay_client_toolkit::error::GlobalError;
 use smithay_client_toolkit::shell::xdg::popup::{Popup, PopupConfigure, PopupHandler};

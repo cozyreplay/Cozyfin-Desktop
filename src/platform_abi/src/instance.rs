@@ -96,7 +96,7 @@ impl Instance {
     fn save(&self, path: &Path) -> io::Result<()> {
         let bytes = serde_json::to_vec_pretty(self)
             .map_err(|e| io::Error::new(ErrorKind::InvalidData, e))?;
-        jfn_paths::write_atomic(path, &bytes)
+        cozyfin_paths::write_atomic(path, &bytes)
             .map_err(|e| io::Error::new(e.kind(), format!("write {}: {e}", path.display())))
     }
 }

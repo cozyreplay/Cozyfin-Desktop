@@ -75,6 +75,150 @@
     // Saved settings from native (injected as placeholder, replaced at load time)
     const _savedSettings = JSON.parse('__SETTINGS_JSON__');
 
+    // A restored fullscreen window starts before the page can be told.
+    window._isFullscreen = !!_savedSettings.windowFullscreen;
+
+    installBranding();
+
+    const cozyTheme = _savedSettings.pageTheme === 'cozy';
+    if (cozyTheme) installCozyTheme();
+    if (cozyTheme && _savedSettings.cozyClock !== 'off') installClock(_savedSettings.cozyClock);
+
+    if (_savedSettings.episodeClick === 'play') installClickToPlay();
+
+    // Swaps jellyfin-web's stock logos and icons for Cozyfin's. Its splash logo
+    // is in the page's own HTML and paints while its scripts still load, so
+    // this cannot wait for DOMContentLoaded, which comes after them.
+    function installBranding() {
+        const logo = 'url("data:image/png;base64,__BRAND_LOGO_BASE64__")';
+        const icon = 'url("data:image/png;base64,__BRAND_ICON_BASE64__")';
+        const branding = new CSSStyleSheet();
+        branding.replaceSync(`
+            .pageTitleWithDefaultLogo, .splashLogo { background-image: ${logo} !important; }
+            img[src*="banner-light"], img[src*="banner-dark"] { content: ${logo}; }
+            img[src*="icon-transparent"] { content: ${icon}; }
+        `);
+        document.adoptedStyleSheets.push(branding);
+    }
+
+    // Draws the page with CozyTheme and leaves out custom CSS: the server's
+    // and the user's own. Neither is changed; each is only not applied here.
+    function installCozyTheme() {
+        const theme = new CSSStyleSheet();
+        theme.replaceSync(String.raw`__COZY_THEME_CSS__`);
+        // Adopted sheets are ordered after every sheet in the document.
+        document.adoptedStyleSheets.push(theme);
+
+        // A <style> of another type is never parsed, so nothing it @imports is
+        // fetched either. That takes marking it before it is in the document.
+        const leaveOut = (style) => { style.type = 'text/plain'; };
+
+        // jellyfin-web renders both as <style> children of its root.
+        const watchRoot = (root) => {
+            for (const method of ['appendChild', 'insertBefore']) {
+                const insert = root[method];
+                root[method] = function(node, ...before) {
+                    if (node.nodeName === 'STYLE') leaveOut(node);
+                    return insert.call(this, node, ...before);
+                };
+            }
+        };
+        new MutationObserver((records) => {
+            for (const { addedNodes } of records) {
+                for (const node of addedNodes) {
+                    if (node.id === 'reactRoot') watchRoot(node);
+                    // Up to 10.10 it adds one element for both, and fills it later.
+                    if (node.id === 'cssBranding') leaveOut(node);
+                }
+            }
+        }).observe(document, { childList: true, subtree: true });
+    }
+
+    // CozyTheme's clock, in the top corner on `side`.
+    function installClock(side) {
+        const clock = document.createElement('div');
+        clock.className = `cozyClock cozyClock-${side}`;
+        // Each update is set for the moment the system clock's minute turns.
+        const tick = () => {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            clock.textContent = `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'am' : 'pm'}`;
+            const intoMinute = now.getSeconds() * 1000 + now.getMilliseconds();
+            setTimeout(tick, 60 * 1000 - intoMinute);
+        };
+        const mount = () => {
+            // The theme keeps the top bar's buttons clear of this corner.
+            document.documentElement.classList.add(`cozy-clock-${side}`);
+            document.body.appendChild(clock);
+            tick();
+        };
+        if (document.body) mount();
+        else document.addEventListener('DOMContentLoaded', mount, { once: true });
+    }
+
+    // Clicking anywhere on an episode (picture, title, overview, row) plays
+    // it; an info button added to each episode opens its details.
+    function installClickToPlay() {
+        const EPISODE = '.card[data-type="Episode"], .listItem[data-type="Episode"]';
+
+        // Capture phase on window: runs before any jellyfin-web handler. The
+        // play is started here because episode rows on desktop carry no
+        // itemAction class for jellyfin-web's own shortcuts to act on.
+        window.addEventListener('click', (e) => {
+            if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            const episode = e.target.closest(EPISODE);
+            const pm = window._playbackManager;
+            if (!episode || !pm) return;
+            // Buttons and selection boxes keep their own action, as does a
+            // link to the series or season.
+            if (e.target.closest('button, input, label, .itemSelectionPanel, .listViewDragHandle')) return;
+            const link = e.target.closest('.textActionButton');
+            if (link && link.getAttribute('data-type') !== 'Episode') return;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            pm.play({
+                ids: [episode.getAttribute('data-id')],
+                serverId: episode.getAttribute('data-serverid'),
+                startPositionTicks: Number(episode.getAttribute('data-positionticks') || 0)
+            });
+        }, true);
+
+        const addButton = (item) => {
+            const list = item.classList.contains('listItem');
+            const host = list ? item : item.querySelector('.cardScalable');
+            if (!host || host.querySelector('.cozyfinDetails')
+                || (list && host.querySelector('button[data-action="link"]'))) return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'itemAction cozyfinDetails ' + (list ? 'listItemButton' : 'cozyfinDetails-card');
+            button.setAttribute('data-action', 'link');
+            button.title = 'Episode details';
+            button.innerHTML = '<span class="material-icons info_outline" aria-hidden="true"></span>';
+            host.appendChild(button);
+        };
+        const scan = (node) => {
+            if (node.matches(EPISODE)) addButton(node);
+            node.querySelectorAll(EPISODE).forEach(addButton);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const style = document.createElement('style');
+            style.textContent = '.cozyfinDetails { background: none; border: 0; color: inherit; cursor: pointer; }'
+                + '.cozyfinDetails-card { position: absolute; top: .3em; left: .3em; z-index: 2; border-radius: 50%; padding: .3em; background: rgba(0,0,0,.6); color: #fff; }';
+            document.head.appendChild(style);
+            scan(document.body);
+            new MutationObserver((mutations) => {
+                for (const mutation of mutations) {
+                    for (const node of mutation.addedNodes) {
+                        if (node.nodeType === Node.ELEMENT_NODE) scan(node);
+                    }
+                }
+            }).observe(document.body, { childList: true, subtree: true });
+        });
+    }
+
     // window.jmpInfo - settings and device info
     window.jmpInfo = {
         version: '__APP_VERSION__',
@@ -89,7 +233,13 @@
             { key: 'advanced', order: 3 }
         ],
         settings: {
-            main: { enableMPV: true, fullscreen: false, userWebClient: '__SERVER_URL__' },
+            main: {
+                enableMPV: true,
+                fullscreen: false,
+                userWebClient: '__SERVER_URL__',
+                passwordlessSignIn: _savedSettings.profileClick === 'passwordless',
+                rememberShowTracks: _savedSettings.showTracks === 'remember'
+            },
             playback: {
                 hwdec: _savedSettings.hwdec || 'auto'
             },
@@ -178,6 +328,8 @@
         paused: false
     };
 
+    const pendingLoads = new Set();
+
     // window.api.player - MPV control API
     window.api = {
         player: {
@@ -203,23 +355,29 @@
                 console.debug('[Media] player.load:', url);
                 if (callback) {
                     // Wait for playing signal before calling callback
-                    const onPlaying = () => {
-                        this.playing.disconnect(onPlaying);
-                        this.error.disconnect(onError);
+                    const forget = () => {
+                        this.playing.disconnect(settle);
+                        this.error.disconnect(settle);
+                        pendingLoads.delete(forget);
+                    };
+                    const settle = () => {
+                        forget();
                         callback();
                     };
-                    const onError = () => {
-                        this.playing.disconnect(onPlaying);
-                        this.error.disconnect(onError);
-                        callback();
-                    };
-                    this.playing.connect(onPlaying);
-                    this.error.connect(onError);
+                    this.playing.connect(settle);
+                    this.error.connect(settle);
+                    pendingLoads.add(forget);
                 }
                 if (window.jmpNative && window.jmpNative.playerLoad) {
                     const metadataJson = streamdata?.metadata ? JSON.stringify(streamdata.metadata) : '{}';
                     window.jmpNative.playerLoad(url, options.startMilliseconds, videoStream, audioStream, subtitleStream, metadataJson, externalAudioUrl || '', externalSubUrl || '', !!options.isInfiniteStream);
                 }
+            },
+            // Drops the callbacks of loads still waiting, so that the next
+            // item's first frame does not complete them.
+            cancelLoad() {
+                console.debug('[Media] player.cancelLoad');
+                for (const forget of pendingLoads) forget();
             },
             stop() {
                 console.debug('[Media] player.stop');
@@ -375,7 +533,7 @@
     };
 
     // window.NativeShell - app info and plugins
-    const plugins = ['mpvVideoPlayer', 'mpvAudioPlayer', 'inputPlugin'];
+    const plugins = ['mpvVideoPlayer', 'mpvAudioPlayer', 'inputPlugin', 'loadCanceller'];
     for (const plugin of plugins) {
         window[plugin] = () => window['_' + plugin];
     }
@@ -407,7 +565,7 @@
         init() {
             return Promise.resolve({
                 deviceName: jmpInfo.deviceName,
-                appName: 'Jellium Desktop',
+                appName: 'Cozyfin Desktop',
                 appVersion: jmpInfo.version
             });
         },
@@ -425,7 +583,7 @@
         },
         getDeviceProfile,
         getSyncProfile: getDeviceProfile,
-        appName() { return 'Jellium Desktop'; },
+        appName() { return 'Cozyfin Desktop'; },
         appVersion() { return jmpInfo.version; },
         deviceName() { return jmpInfo.deviceName; },
         exit() { window.api.system.exit(); }
@@ -434,9 +592,26 @@
     window.initCompleted = Promise.resolve();
     window.apiPromise = Promise.resolve(window.api);
 
+    // Load posters one screen ahead of scrolling. jellyfin-web's lazy loader
+    // is the observer built with a '50%' rootMargin and a zero threshold; it
+    // gets one full screen, and one full row width in sideways scrollers.
+    // Every other observer is left as its caller asked.
+    const NativeIntersectionObserver = window.IntersectionObserver;
+    window.IntersectionObserver = class extends NativeIntersectionObserver {
+        constructor(callback, options) {
+            const isLazyLoader = options?.rootMargin === '50%' && options.threshold === 0;
+            super(callback, isLazyLoader
+                ? { ...options, rootMargin: '100%', scrollMargin: '100%' }
+                : options);
+        }
+    };
+
     // Observe <meta name="theme-color"> for titlebar color sync.
     // jellyfin-web's themeManager.js updates this tag when the user switches themes.
-    function sendThemeColor(color) {
+    function sendThemeColor(pageColor) {
+        const color = cozyTheme
+            ? getComputedStyle(document.documentElement).getPropertyValue('--cozy-titlebar').trim()
+            : pageColor;
         if (color && window.jmpNative && window.jmpNative.themeColor) {
             window.jmpNative.themeColor(color);
         }

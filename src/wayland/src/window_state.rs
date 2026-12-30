@@ -1,7 +1,7 @@
 use parking_lot::RwLock;
 
 use crate::runtime::WlRuntime;
-use jfn_platform_abi::{Scale, Unrepresentable, WindowBasis};
+use cozyfin_platform_abi::{Scale, Unrepresentable, WindowBasis};
 use std::ffi::c_int;
 
 use crate::scale::Scale120;
@@ -276,7 +276,7 @@ impl WindowState {
                     st.extent = Some(extent);
                     let web_top = match st.titlebar {
                         Titlebar::Unstated => None,
-                        stated => Some(jfn_platform_abi::web_top(
+                        stated => Some(cozyfin_platform_abi::web_top(
                             decorations,
                             fullscreen,
                             stated == Titlebar::Present,
@@ -323,7 +323,11 @@ impl WindowState {
                 return Ok(());
             };
             let fullscreen = extent.mode == WindowMode::Fullscreen;
-            let web_top = Some(jfn_platform_abi::web_top(decorations, fullscreen, present));
+            let web_top = Some(cozyfin_platform_abi::web_top(
+                decorations,
+                fullscreen,
+                present,
+            ));
             (fullscreen, st.set_web_top(web_top))
         };
         Self::published(rt, fullscreen, changed)

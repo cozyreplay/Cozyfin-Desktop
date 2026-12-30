@@ -222,6 +222,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
+name = "block-buffer"
+version = "0.12.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88"
+dependencies = [
+ "hybrid-array",
+]
+
+[[package]]
 name = "block2"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -476,6 +485,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "const-oid"
+version = "0.10.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
+
+[[package]]
 name = "constant_time_eq"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -537,6 +552,373 @@ dependencies = [
 ]
 
 [[package]]
+name = "cozyfin-cef"
+version = "0.1.0-dev"
+dependencies = [
+ "cef",
+ "cozyfin-color",
+ "cozyfin-config",
+ "cozyfin-gpu-paint",
+ "cozyfin-input",
+ "cozyfin-jellyfin",
+ "cozyfin-js-json",
+ "cozyfin-logging",
+ "cozyfin-mpv",
+ "cozyfin-paths",
+ "cozyfin-platform-abi",
+ "cozyfin-playback",
+ "gix",
+ "libc",
+ "nix",
+ "parking_lot 0.13.0",
+ "serde",
+ "serde_json",
+ "slotmap",
+ "thiserror 2.0.21",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "cozyfin-color"
+version = "0.1.0-dev"
+dependencies = [
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "cozyfin-compositor-core"
+version = "0.1.0-dev"
+
+[[package]]
+name = "cozyfin-config"
+version = "0.1.0-dev"
+dependencies = [
+ "cozyfin-paths",
+ "cozyfin-platform-abi",
+ "gethostname",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
+name = "cozyfin-gpu-paint"
+version = "0.1.0-dev"
+dependencies = [
+ "ash",
+ "khronos-egl",
+ "libloading 0.9.1",
+ "nix",
+ "objc2",
+ "objc2-io-surface",
+ "objc2-metal",
+ "parking_lot 0.13.0",
+ "raw-window-handle",
+ "thiserror 2.0.21",
+ "tracing",
+ "trybuild",
+ "wgpu",
+ "wgpu-hal",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "cozyfin-input"
+version = "0.1.0-dev"
+dependencies = [
+ "cozyfin-platform-abi",
+ "cozyfin-playback",
+ "parking_lot 0.13.0",
+ "tracing",
+]
+
+[[package]]
+name = "cozyfin-jellyfin"
+version = "0.1.0-dev"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "url",
+]
+
+[[package]]
+name = "cozyfin-js-json"
+version = "0.1.0-dev"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cozyfin-linux-util"
+version = "0.1.0-dev"
+dependencies = [
+ "clap",
+ "cozyfin-gpu-paint",
+ "cozyfin-input",
+ "cozyfin-mpv",
+ "cozyfin-platform-abi",
+ "cozyfin-playback",
+ "cursor-icon",
+ "drm-fourcc",
+ "iced_graphics",
+ "khronos-egl",
+ "libloading 0.9.1",
+ "nix",
+ "parking_lot 0.13.0",
+ "thiserror 2.0.21",
+ "tiny-skia",
+ "tokio",
+ "tracing",
+ "xkbcommon 0.9.0",
+ "zbus",
+]
+
+[[package]]
+name = "cozyfin-logging"
+version = "0.1.0-dev"
+dependencies = [
+ "memchr",
+ "nix",
+ "parking_lot 0.13.0",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "cozyfin-macos"
+version = "0.1.0-dev"
+dependencies = [
+ "block2",
+ "cef",
+ "cozyfin-cef",
+ "cozyfin-color",
+ "cozyfin-compositor-core",
+ "cozyfin-gpu-paint",
+ "cozyfin-input",
+ "cozyfin-logging",
+ "cozyfin-platform-abi",
+ "cozyfin-playback",
+ "dispatch2",
+ "libc",
+ "libloading 0.9.1",
+ "nix",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-core-foundation",
+ "objc2-foundation",
+ "objc2-io-kit",
+ "objc2-media-player",
+ "objc2-metal",
+ "objc2-quartz-core",
+ "parking_lot 0.13.0",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+]
+
+[[package]]
+name = "cozyfin-mpv"
+version = "0.1.0-dev"
+dependencies = [
+ "bindgen",
+ "cozyfin-color",
+ "parking_lot 0.13.0",
+ "pkg-config",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "cozyfin-paths"
+version = "0.1.0-dev"
+dependencies = [
+ "dirs",
+ "nix",
+ "tempfile",
+]
+
+[[package]]
+name = "cozyfin-platform-abi"
+version = "0.1.0-dev"
+dependencies = [
+ "cef",
+ "cozyfin-color",
+ "cozyfin-gpu-paint",
+ "cozyfin-paths",
+ "nix",
+ "parking_lot 0.13.0",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "cozyfin-playback"
+version = "0.1.0-dev"
+dependencies = [
+ "cozyfin-color",
+ "cozyfin-mpv",
+ "cozyfin-platform-abi",
+ "parking_lot 0.13.0",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "cozyfin-rust"
+version = "0.1.0-dev"
+dependencies = [
+ "clap",
+ "cozyfin-cef",
+ "cozyfin-color",
+ "cozyfin-config",
+ "cozyfin-gpu-paint",
+ "cozyfin-input",
+ "cozyfin-jellyfin",
+ "cozyfin-linux-util",
+ "cozyfin-logging",
+ "cozyfin-macos",
+ "cozyfin-mpv",
+ "cozyfin-paths",
+ "cozyfin-platform-abi",
+ "cozyfin-playback",
+ "cozyfin-wayland",
+ "cozyfin-windows",
+ "cozyfin-x11",
+ "embed-resource",
+ "gix",
+ "iced_core",
+ "iced_graphics",
+ "iced_runtime",
+ "iced_wgpu",
+ "iced_widget",
+ "interprocess",
+ "keycode",
+ "parking_lot 0.13.0",
+ "png",
+ "ring",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "ureq",
+ "url",
+ "wgpu",
+ "windows-sys 0.101.0",
+ "zip",
+]
+
+[[package]]
+name = "cozyfin-wayland"
+version = "0.1.0-dev"
+dependencies = [
+ "cef",
+ "cozyfin-color",
+ "cozyfin-gpu-paint",
+ "cozyfin-input",
+ "cozyfin-linux-util",
+ "cozyfin-platform-abi",
+ "cozyfin-playback",
+ "error_reporter",
+ "libloading 0.9.1",
+ "nix",
+ "parking_lot 0.13.0",
+ "smithay-client-toolkit",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-plasma",
+ "wl-proxy",
+ "xkbcommon 0.9.0",
+]
+
+[[package]]
+name = "cozyfin-windows"
+version = "0.1.0-dev"
+dependencies = [
+ "cef",
+ "cozyfin-color",
+ "cozyfin-gpu-paint",
+ "cozyfin-input",
+ "cozyfin-platform-abi",
+ "cozyfin-playback",
+ "parking_lot 0.13.0",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "windows 0.101.0",
+ "windows-core 0.101.0",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "cozyfin-x11"
+version = "0.1.0-dev"
+dependencies = [
+ "arc-swap",
+ "cef",
+ "cozyfin-color",
+ "cozyfin-compositor-core",
+ "cozyfin-gpu-paint",
+ "cozyfin-input",
+ "cozyfin-linux-util",
+ "cozyfin-mpv",
+ "cozyfin-paths",
+ "cozyfin-platform-abi",
+ "cozyfin-playback",
+ "gethostname",
+ "memmap2",
+ "nix",
+ "parking_lot 0.13.0",
+ "slotmap",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "x11rb",
+ "xcb",
+ "xkbcommon 0.9.0",
+]
+
+[[package]]
+name = "cpufeatures"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "792875f53bfca91efff5671af88fdc4e2522c9f2252002f23045316c3aaaba4f"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "crc32fast"
 version = "1.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -576,6 +958,15 @@ dependencies = [
  "lru",
  "rustc-hash 2.1.5",
  "wgpu",
+]
+
+[[package]]
+name = "crypto-common"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
+dependencies = [
+ "hybrid-array",
 ]
 
 [[package]]
@@ -649,6 +1040,17 @@ name = "deranged"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e"
+
+[[package]]
+name = "digest"
+version = "0.11.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
+dependencies = [
+ "block-buffer",
+ "const-oid",
+ "crypto-common",
+]
 
 [[package]]
 name = "dirs"
@@ -2089,6 +2491,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
 
 [[package]]
+name = "hybrid-array"
+version = "0.4.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bddab54b28b8a2c2c8b5c976a5a325b3f166910cf5b0f64f0a415e9317072a89"
+dependencies = [
+ "typenum",
+]
+
+[[package]]
 name = "iced_core"
 version = "0.15.0-dev"
 source = "git+https://github.com/iced-rs/iced?rev=1778a675d3183f40c2e7cc2ab3234fe03cdba734#1778a675d3183f40c2e7cc2ab3234fe03cdba734"
@@ -2391,358 +2802,6 @@ name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
-
-[[package]]
-name = "jfn-cef"
-version = "0.1.0-dev"
-dependencies = [
- "cef",
- "gix",
- "jfn-color",
- "jfn-config",
- "jfn-gpu-paint",
- "jfn-input",
- "jfn-jellyfin",
- "jfn-js-json",
- "jfn-logging",
- "jfn-mpv",
- "jfn-paths",
- "jfn-platform-abi",
- "jfn-playback",
- "libc",
- "nix",
- "parking_lot 0.13.0",
- "serde",
- "serde_json",
- "slotmap",
- "thiserror 2.0.21",
- "tokio",
- "url",
-]
-
-[[package]]
-name = "jfn-color"
-version = "0.1.0-dev"
-dependencies = [
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "jfn-compositor-core"
-version = "0.1.0-dev"
-
-[[package]]
-name = "jfn-config"
-version = "0.1.0-dev"
-dependencies = [
- "gethostname",
- "jfn-paths",
- "jfn-platform-abi",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
-]
-
-[[package]]
-name = "jfn-gpu-paint"
-version = "0.1.0-dev"
-dependencies = [
- "ash",
- "khronos-egl",
- "libloading 0.9.1",
- "nix",
- "objc2",
- "objc2-io-surface",
- "objc2-metal",
- "parking_lot 0.13.0",
- "raw-window-handle",
- "thiserror 2.0.21",
- "tracing",
- "trybuild",
- "wgpu",
- "wgpu-hal",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "jfn-input"
-version = "0.1.0-dev"
-dependencies = [
- "jfn-platform-abi",
- "jfn-playback",
- "parking_lot 0.13.0",
- "tracing",
-]
-
-[[package]]
-name = "jfn-jellyfin"
-version = "0.1.0-dev"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "url",
-]
-
-[[package]]
-name = "jfn-js-json"
-version = "0.1.0-dev"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "jfn-linux-util"
-version = "0.1.0-dev"
-dependencies = [
- "clap",
- "cursor-icon",
- "drm-fourcc",
- "iced_graphics",
- "jfn-gpu-paint",
- "jfn-input",
- "jfn-mpv",
- "jfn-platform-abi",
- "jfn-playback",
- "khronos-egl",
- "libloading 0.9.1",
- "nix",
- "parking_lot 0.13.0",
- "thiserror 2.0.21",
- "tiny-skia",
- "tokio",
- "tracing",
- "xkbcommon 0.9.0",
- "zbus",
-]
-
-[[package]]
-name = "jfn-logging"
-version = "0.1.0-dev"
-dependencies = [
- "memchr",
- "nix",
- "parking_lot 0.13.0",
- "tempfile",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "jfn-macos"
-version = "0.1.0-dev"
-dependencies = [
- "block2",
- "cef",
- "dispatch2",
- "jfn-cef",
- "jfn-color",
- "jfn-compositor-core",
- "jfn-gpu-paint",
- "jfn-input",
- "jfn-logging",
- "jfn-platform-abi",
- "jfn-playback",
- "libc",
- "libloading 0.9.1",
- "nix",
- "objc2",
- "objc2-app-kit",
- "objc2-core-foundation",
- "objc2-foundation",
- "objc2-io-kit",
- "objc2-media-player",
- "objc2-metal",
- "objc2-quartz-core",
- "parking_lot 0.13.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "jfn-mpv"
-version = "0.1.0-dev"
-dependencies = [
- "bindgen",
- "jfn-color",
- "parking_lot 0.13.0",
- "pkg-config",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "jfn-paths"
-version = "0.1.0-dev"
-dependencies = [
- "dirs",
- "nix",
- "tempfile",
-]
-
-[[package]]
-name = "jfn-platform-abi"
-version = "0.1.0-dev"
-dependencies = [
- "cef",
- "jfn-color",
- "jfn-gpu-paint",
- "jfn-paths",
- "nix",
- "parking_lot 0.13.0",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "jfn-playback"
-version = "0.1.0-dev"
-dependencies = [
- "jfn-color",
- "jfn-mpv",
- "jfn-platform-abi",
- "parking_lot 0.13.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "jfn-rust"
-version = "0.1.0-dev"
-dependencies = [
- "clap",
- "embed-resource",
- "gix",
- "iced_core",
- "iced_graphics",
- "iced_runtime",
- "iced_wgpu",
- "iced_widget",
- "interprocess",
- "jfn-cef",
- "jfn-color",
- "jfn-config",
- "jfn-gpu-paint",
- "jfn-input",
- "jfn-jellyfin",
- "jfn-linux-util",
- "jfn-logging",
- "jfn-macos",
- "jfn-mpv",
- "jfn-paths",
- "jfn-platform-abi",
- "jfn-playback",
- "jfn-wayland",
- "jfn-windows",
- "jfn-x11",
- "keycode",
- "parking_lot 0.13.0",
- "png",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "wgpu",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "jfn-wayland"
-version = "0.1.0-dev"
-dependencies = [
- "cef",
- "error_reporter",
- "jfn-color",
- "jfn-gpu-paint",
- "jfn-input",
- "jfn-linux-util",
- "jfn-platform-abi",
- "jfn-playback",
- "libloading 0.9.1",
- "nix",
- "parking_lot 0.13.0",
- "smithay-client-toolkit",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
- "wayland-protocols-plasma",
- "wl-proxy",
- "xkbcommon 0.9.0",
-]
-
-[[package]]
-name = "jfn-windows"
-version = "0.1.0-dev"
-dependencies = [
- "cef",
- "jfn-color",
- "jfn-gpu-paint",
- "jfn-input",
- "jfn-platform-abi",
- "jfn-playback",
- "parking_lot 0.13.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "windows 0.101.0",
- "windows-core 0.101.0",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "jfn-x11"
-version = "0.1.0-dev"
-dependencies = [
- "arc-swap",
- "cef",
- "gethostname",
- "jfn-color",
- "jfn-compositor-core",
- "jfn-gpu-paint",
- "jfn-input",
- "jfn-linux-util",
- "jfn-mpv",
- "jfn-paths",
- "jfn-platform-abi",
- "jfn-playback",
- "memmap2",
- "nix",
- "parking_lot 0.13.0",
- "slotmap",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "x11rb",
- "xcb",
- "xkbcommon 0.9.0",
-]
 
 [[package]]
 name = "jiff"
@@ -4224,6 +4283,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c5b0ebf6537e3e8db8bb7d21ecb6d7399738c953c757945c6b95e46c4e95df7b"
 
 [[package]]
+name = "sha2"
+version = "0.11.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
+dependencies = [
+ "cfg-if",
+ "cpufeatures",
+ "digest",
+]
+
+[[package]]
 name = "sharded-slab"
 version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4806,6 +4876,12 @@ name = "typed-path"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
+
+[[package]]
+name = "typenum"
+version = "1.20.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 
 [[package]]
 name = "uapi"
@@ -5952,6 +6028,10 @@ dependencies = [
  "download-cef",
  "flate2",
  "gix",
+ "ring",
+ "semver",
+ "serde_json",
+ "sha2",
  "tar",
  "tempfile",
  "zip",

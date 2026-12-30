@@ -38,7 +38,7 @@ pub async fn open_device(adapter: &wgpu::Adapter) -> Result<Opened, SurfaceLost>
 
 fn device_descriptor(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
     wgpu::DeviceDescriptor {
-        label: Some("jfn_gpu_paint device"),
+        label: Some("cozyfin_gpu_paint device"),
         required_features: wgpu::Features::empty(),
         // Adapter limits — the swapchain may be larger than the downlevel
         // 2048×2048 cap on modern displays.
@@ -108,7 +108,7 @@ impl super::Import for Importer {
             device.create_texture_from_hal::<dx12::Api>(
                 hal_texture,
                 &wgpu::TextureDescriptor {
-                    label: Some("jfn_gpu_paint shared"),
+                    label: Some("cozyfin_gpu_paint shared"),
                     size,
                     mip_level_count: 1,
                     sample_count: 1,

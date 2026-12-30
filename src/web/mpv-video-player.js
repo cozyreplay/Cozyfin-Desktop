@@ -18,6 +18,61 @@
         return mediaStreams.find(s => s.Index === index) || null;
     }
 
+    // Audio and subtitle choices remembered per show. A track is matched by
+    // language and title, since stream indices differ between episodes.
+    const trackKey = (item) => item?.SeriesId ? `cozyfin.tracks.${item.ServerId}.${item.SeriesId}` : null;
+    const loadTracks = (key) => {
+        try {
+            return JSON.parse(window.localStorage.getItem(key)) || {};
+        } catch (e) {
+            console.warn('[Media] unreadable track choice:', e);
+            return {};
+        }
+    };
+    const matchTrack = (streams, type, wanted) => {
+        const same = streams.filter(s => s.Type === type && s.Language === wanted.language);
+        return same.find(s => s.DisplayTitle === wanted.title)
+            || same.find(s => !!s.IsForced === wanted.forced)
+            || same[0];
+    };
+
+    // Off, choices already made are kept, and count again once it is on.
+    const remembersTracks = () => window.jmpInfo.settings.main.rememberShowTracks;
+
+    window._showTracks = {
+        // type is 'Audio' or 'Subtitle'; a negative index means subtitles off.
+        save(item, type, index, mediaSource) {
+            const key = trackKey(item);
+            if (!key || !remembersTracks()) return;
+            const stream = mediaSource?.MediaStreams?.find(s => s.Index === index && s.Type === type);
+            if (!stream && !(type === 'Subtitle' && index < 0)) return;
+            const choices = loadTracks(key);
+            choices[type] = stream
+                ? { language: stream.Language, title: stream.DisplayTitle, forced: !!stream.IsForced }
+                : null;
+            window.localStorage.setItem(key, JSON.stringify(choices));
+        },
+        // Makes the remembered tracks the source's defaults before it loads.
+        apply(options) {
+            const key = trackKey(options.item);
+            const source = options.mediaSource;
+            // A transcode already has its tracks chosen by the server.
+            if (!key || !remembersTracks() || !source || options.playMethod === 'Transcode') return;
+            const choices = loadTracks(key);
+            const streams = source.MediaStreams || [];
+            if (choices.Audio) {
+                const audio = matchTrack(streams, 'Audio', choices.Audio);
+                if (audio) source.DefaultAudioStreamIndex = audio.Index;
+            }
+            if (choices.Subtitle === null) {
+                source.DefaultSubtitleStreamIndex = -1;
+            } else if (choices.Subtitle) {
+                const sub = matchTrack(streams, 'Subtitle', choices.Subtitle);
+                if (sub && sub.DeliveryMethod !== 'Encode') source.DefaultSubtitleStreamIndex = sub.Index;
+            }
+        }
+    };
+
     class mpvVideoPlayer extends window.MpvPlayerBase {
         constructor(args) {
             super(args);
@@ -55,6 +110,7 @@
             this.handlers.onPlaying = () => {
                 if (!this._started) {
                     this._started = true;
+                    window._loadCancellerInstance?.done();
                     this.loading.hide();
                     const dlg = this._videoDialog;
                     // Remove poster so video shows through from subsurface
@@ -87,6 +143,7 @@
             };
 
             this.handlers.onError = (error) => {
+                window._loadCancellerInstance?.done();
                 this.removeMediaDialog();
                 console.error(`[Media] [${this.logTag}] media error:`, error);
                 this.events.trigger(this, 'error', [{ type: 'mediadecodeerror' }]);
@@ -95,13 +152,25 @@
 
         async play(options) {
             console.debug(`[Media] [${this.logTag}] play() called with options:`, options);
+            const canceller = window._loadCancellerInstance;
+            const load = canceller?.arrive(options);
+            if (load === null) {
+                // Cancelled, yet jellyfin-web has just noted it as this
+                // player's stream; put back the one it has.
+                this.streamInfo = this._currentPlayOptions;
+                return window._loadCanceller.NEVER;
+            }
+            this._currentPlayOptions = options;
             this._started = false;
             this._timeUpdated = false;
             this._currentTime = null;
             this._endedPending = false;
             if (options.resetSubtitleOffset !== false) this.resetSubtitleOffset();
+            window._showTracks.apply(options);
             if (options.fullscreen) this.loading.show();  // fills entire web content area, not the actual screen
             await this.createMediaElement(options);
+            if (load?.cancelled) return window._loadCanceller.NEVER;
+            if (load) load.ready = true;
             console.debug(`[Media] [${this.logTag}] createMediaElement done, calling setCurrentSrc`);
             const result = await this.setCurrentSrc(options);
 
@@ -225,7 +294,18 @@
             window.api.player.setAudioStream(relIdx != null ? relIdx : MpvPlayerBase.TRACK_DISABLE);
         }
 
+        // Takes down a load that never reached its first frame.
+        abandonLoad() {
+            this._endedPending = true;
+            this._currentTime = null;
+            this._currentSrc = null;
+            this._currentPlayOptions = null;
+            this.streamInfo = null;
+            this.destroy();
+        }
+
         stop(destroyPlayer) {
+            if (destroyPlayer && window._loadCancellerInstance?.stopping()) return Promise.resolve();
             if (!destroyPlayer && this._videoDialog && this._currentPlayOptions?.backdropUrl) {
                 const dlg = this._videoDialog;
                 const url = this._currentPlayOptions.backdropUrl;
@@ -301,6 +381,13 @@
                 }
             });
             if (isNewDlg) ready.then(() => this.setTransparency(2));
+            if (window._loadCancellerInstance?.load?.overPage) {
+                // Shows that clicking leaves; any click on the screen does.
+                const back = document.createElement('span');
+                back.className = 'material-icons arrow_back';
+                back.style.cssText = 'position:absolute;top:.5em;left:.5em;font-size:2em;color:#fff;cursor:pointer;text-shadow:0 0 .3em #000;';
+                poster.appendChild(back);
+            }
             dlg.appendChild(poster);
 
             if (options.fullscreen) document.body.classList.add('hide-scroll');  // fills entire web content area, not the actual screen
@@ -310,7 +397,11 @@
         canPlayMediaType(mediaType) {
             return (mediaType || '').toLowerCase() === 'video';
         }
-        canPlayItem(item) { return this.canPlayMediaType(item.MediaType); }
+        canPlayItem(item, playOptions) {
+            const canPlay = this.canPlayMediaType(item.MediaType);
+            if (canPlay) window._loadCancellerInstance?.choosing(item, playOptions);
+            return canPlay;
+        }
         supportsPlayMethod() { return true; }
         static getSupportedFeatures() { return ['PlaybackRate', 'SetAspectRatio']; }
         supports(feature) { return mpvVideoPlayer.getSupportedFeatures().includes(feature); }

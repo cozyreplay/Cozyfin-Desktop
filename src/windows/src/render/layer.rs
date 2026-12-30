@@ -4,7 +4,7 @@
 use std::ptr::NonNull;
 use std::sync::Arc;
 
-use jfn_gpu_paint::{FrameSize, Surface as Painter, SurfaceLost, Surfaces, WindowTarget};
+use cozyfin_gpu_paint::{FrameSize, Surface as Painter, SurfaceLost, Surfaces, WindowTarget};
 use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 use windows::Win32::Graphics::DirectComposition::IDCompositionVisual;
 use windows_core::Interface;

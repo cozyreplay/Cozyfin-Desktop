@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.cozyreplay.CozyfinDesktop</id>
+  <name>Cozyfin Desktop</name>
+  <summary>Jellyfin media client for desktop</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <description>
+    <p>
+      Cozyfin Desktop is a desktop client for Jellyfin media server,
+      built on the Chromium Embedded Framework (CEF) with mpv for video playback.
+      It is based on Jellium Desktop.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.cozyreplay.CozyfinDesktop.desktop</launchable>
+  <icon type="stock">io.github.cozyreplay.CozyfinDesktop</icon>
+  <url type="homepage">https://github.com/cozyreplay/Cozyfin-Desktop</url>
+  <url type="bugtracker">https://github.com/cozyreplay/Cozyfin-Desktop/issues</url>
+  <url type="help">https://jellyfin.org/docs/</url>
+  <developer id="io.github.cozyreplay">
+    <name>Cozyfin and Cozyfin contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+  </releases>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Player</category>
+    <category>TV</category>
+  </categories>
+</component>

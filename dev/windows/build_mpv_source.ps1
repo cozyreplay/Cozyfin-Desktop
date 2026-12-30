@@ -192,7 +192,7 @@ New-Item -ItemType Directory -Path $IncludeDir -Force | Out-Null
 Write-Host "Copying headers..."
 Copy-Item (Join-Path $MpvSourceDir "include\mpv") (Join-Path $IncludeDir "mpv") -Recurse
 
-# Copy ffmpeg headers — jellium-desktop links libavcodec directly to enumerate
+# Copy ffmpeg headers — cozyfin-desktop links libavcodec directly to enumerate
 # decoders for the Jellyfin device profile. Mirrors the mpv layout: headers
 # under include/, import lib under lib/ alongside mpv.lib.
 Write-Host "Copying ffmpeg headers..."
@@ -223,7 +223,7 @@ if ($env:VSINSTALLDIR -and (Get-Command lib.exe -ErrorAction SilentlyContinue)) 
         $VsPath = & $VsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
         $VcVars = Join-Path $VsPath "VC\Auxiliary\Build\vcvars64.bat"
         if (Test-Path $VcVars) {
-            $TempBat = Join-Path $env:TEMP "jfn_vcvars_mpv.bat"
+            $TempBat = Join-Path $env:TEMP "cozyfin_vcvars_mpv.bat"
             Set-Content $TempBat -Value ('@call "' + $VcVars + '"') -Encoding ASCII
             Add-Content $TempBat -Value '@set' -Encoding ASCII
             cmd /c $TempBat | ForEach-Object {

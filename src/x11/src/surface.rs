@@ -10,7 +10,7 @@
 use std::ffi::c_int;
 use std::sync::Arc;
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     Ack, AllocError, Content, PaintFrame, Presented, Visibility, VisibilityCommit,
 };
 
@@ -18,10 +18,10 @@ use crate::overlay_actor::OverlayActor;
 use crate::registry::{Overlays, Presenter, SurfaceId, SurfaceRecord};
 use crate::x11_state::{NoNativeHandle, PaintServices};
 
-pub use jfn_platform_abi::JfnRect;
+pub use cozyfin_platform_abi::CozyfinRect;
 
-use jfn_compositor_core::transition::{PresentDecision, TransitionGate};
-use jfn_playback::Shutdown;
+use cozyfin_compositor_core::transition::{PresentDecision, TransitionGate};
+use cozyfin_playback::Shutdown;
 use parking_lot::Mutex;
 
 /// Returns synchronously; the window lands
@@ -31,8 +31,8 @@ use parking_lot::Mutex;
 /// Fails when the surface's content actor cannot be started.
 pub fn alloc_surface(
     overlays: &Overlays,
-    overlay: jfn_platform_abi::Overlay,
-    gpu: Arc<jfn_gpu_paint::Surfaces>,
+    overlay: cozyfin_platform_abi::Overlay,
+    gpu: Arc<cozyfin_gpu_paint::Surfaces>,
     paint: Arc<PaintServices>,
     shutdown: Shutdown,
 ) -> Result<SurfaceId, AllocError> {
@@ -65,7 +65,7 @@ pub fn alloc_surface(
 pub fn free_surface(
     overlays: &Overlays,
     id: SurfaceId,
-) -> Result<(), jfn_platform_abi::DetachError> {
+) -> Result<(), cozyfin_platform_abi::DetachError> {
     let record = overlays.surfaces().lock().remove(id);
     let joined = record.map_or(Ok(()), |record| record.actor.shutdown());
     overlays.request_resync();
@@ -168,7 +168,7 @@ pub fn surface_set_top_inset(overlays: &Overlays, id: SurfaceId, top_physical: c
 pub fn window_target(
     overlays: &Overlays,
     id: SurfaceId,
-) -> Result<Option<jfn_gpu_paint::WindowTarget>, NoNativeHandle> {
+) -> Result<Option<cozyfin_gpu_paint::WindowTarget>, NoNativeHandle> {
     let (first, window, paint) = {
         let mut g = overlays.surfaces().lock();
         let Some(record) = g.get_mut(id) else {

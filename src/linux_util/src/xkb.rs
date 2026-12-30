@@ -1,7 +1,7 @@
 //! Shared xkb modifier-state → CEF `EVENTFLAG_*` translation, used by both
 //! the X11 and Wayland input backends (their xkb state is queried identically).
 
-use jfn_platform_abi::event_flags::{
+use cozyfin_platform_abi::event_flags::{
     EVENTFLAG_ALT_DOWN, EVENTFLAG_CONTROL_DOWN, EVENTFLAG_SHIFT_DOWN,
 };
 use xkbcommon::xkb;

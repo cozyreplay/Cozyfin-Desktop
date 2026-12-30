@@ -5,8 +5,8 @@ use xkbcommon::xkb;
 use xkbcommon::xkb::compose::{COMPILE_NO_FLAGS, STATE_NO_FLAGS, State, Status, Table};
 
 use crate::keysym;
-use jfn_input::key::{KeyReport, PhysicalKey};
-use jfn_input::{HistoryDirection, Router};
+use cozyfin_input::key::{KeyReport, PhysicalKey};
+use cozyfin_input::{HistoryDirection, Router};
 
 #[derive(Debug, thiserror::Error)]
 #[error("no compose table could be built for the locale {0:?}")]
@@ -58,7 +58,7 @@ impl Compose {
     }
 }
 
-pub fn jfn_input_dispatch_key_raw(
+pub fn cozyfin_input_dispatch_key_raw(
     router: &Router,
     keysym: u32,
     native_code: u32,
@@ -96,5 +96,5 @@ pub fn jfn_input_dispatch_key_raw(
 /// The character `keysym` produces with no modifier applied.
 #[must_use]
 pub fn keysym_logical_char(keysym: u32) -> Option<char> {
-    jfn_input::key::logical_char(xkb::keysym_to_utf32(xkb::Keysym::new(keysym)))
+    cozyfin_input::key::logical_char(xkb::keysym_to_utf32(xkb::Keysym::new(keysym)))
 }

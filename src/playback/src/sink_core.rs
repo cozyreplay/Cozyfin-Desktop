@@ -33,7 +33,7 @@ pub enum MediaCommand {
 ///
 /// # Errors
 /// The mpv error for queueing the command.
-pub fn execute(cmd: MediaCommand, playback: &CoordinatorHandle) -> jfn_mpv::Result<()> {
+pub fn execute(cmd: MediaCommand, playback: &CoordinatorHandle) -> cozyfin_mpv::Result<()> {
     match cmd {
         MediaCommand::Play => playback.player().mpv()?.play(),
         MediaCommand::Pause => playback.player().mpv()?.pause(),
@@ -101,7 +101,7 @@ impl PositionThrottle {
 // =====================================================================
 
 mod harness {
-    use jfn_platform_abi::{DetachError, PlatformError};
+    use cozyfin_platform_abi::{DetachError, PlatformError};
     use tokio::sync::mpsc::UnboundedReceiver;
     use tokio::sync::oneshot;
 

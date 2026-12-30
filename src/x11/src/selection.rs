@@ -9,7 +9,7 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 use xcb::{Xid, XidNew, x};
 
-use jfn_platform_abi::{OnText, PlatformError};
+use cozyfin_platform_abi::{OnText, PlatformError};
 
 use crate::x11_state::{Atoms, HostServices};
 
@@ -151,7 +151,7 @@ impl Selections {
             requestor: self.owner,
             selection,
             target: x::Atom::new(self.atoms.utf8_string),
-            property: x::Atom::new(self.atoms.jfn_selection),
+            property: x::Atom::new(self.atoms.cozyfin_selection),
             time: x::CURRENT_TIME,
         });
         self.conn.flush()?;
@@ -320,7 +320,7 @@ impl Selections {
     }
 }
 
-impl jfn_platform_abi::PrimarySelection for Selections {
+impl cozyfin_platform_abi::PrimarySelection for Selections {
     fn read_text_async(&self, on_done: OnText) -> Result<(), PlatformError> {
         self.read_text_async(Kind::Primary, on_done)
             .map_err(|e| PlatformError::new("X11 primary selection read", e))

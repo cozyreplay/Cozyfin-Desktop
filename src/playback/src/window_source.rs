@@ -2,7 +2,7 @@
 //! ingest extent cell that mpv's property observations feed. Windows, X11 and
 //! Wayland own their windows and have their own sources.
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     MpvCreatedWindow, WindowPlacement, WindowSource, WindowState, WindowStateError,
 };
 
@@ -36,7 +36,7 @@ impl WindowSource for MpvWindowSource {
             maximized: observed.window_maximized(),
             fullscreen: observed.fullscreen(),
             web_top: 0,
-            basis: jfn_platform_abi::WindowBasis::FIXED,
+            basis: cozyfin_platform_abi::WindowBasis::FIXED,
         })
     }
 

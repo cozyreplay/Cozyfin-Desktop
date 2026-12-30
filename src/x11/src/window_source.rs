@@ -1,7 +1,7 @@
 //! Native [`WindowSource`]: the X11 backend owns the toplevel, so live
 //! geometry comes from the geometry thread's state, not mpv ingest.
 
-use jfn_platform_abi::{
+use cozyfin_platform_abi::{
     AppCreatedWindow, BootGeometry, PhysicalSize, ResizeGate, WindowPos, WindowSource, WindowState,
     WindowStateError,
 };
@@ -31,14 +31,14 @@ impl WindowSource for X11MpvHost {
             maximized: parent.maximized,
             fullscreen: parent.fullscreen,
             web_top: 0,
-            basis: jfn_platform_abi::WindowBasis::FIXED,
+            basis: cozyfin_platform_abi::WindowBasis::FIXED,
         })
     }
 }
 
 impl AppCreatedWindow for X11MpvHost {
     /// The window is created at this geometry, so the seed must land before
-    /// [`jfn_platform_abi::MpvHost::ensure_host_window`] runs.
+    /// [`cozyfin_platform_abi::MpvHost::ensure_host_window`] runs.
     fn seed_boot_geometry(&self, g: &BootGeometry) {
         *self.boot.lock() = Some(g.clone());
     }

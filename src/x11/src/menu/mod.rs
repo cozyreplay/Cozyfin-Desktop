@@ -19,8 +19,8 @@ use x11rb::protocol::xproto::{
 };
 use x11rb::rust_connection::RustConnection;
 
-use jfn_linux_util::menu::{MenuInputEvent, MenuPoint, MenuSpawnError, SoftwareMenu};
-use jfn_platform_abi::{
+use cozyfin_linux_util::menu::{MenuInputEvent, MenuPoint, MenuSpawnError, SoftwareMenu};
+use cozyfin_platform_abi::{
     DetachError, Generation, MenuClose, MenuHandle, MenuHost, MenuMetrics, MenuOpenError,
     MenuOutcome, MenuPaint, MenuPlacement, MenuRequest, MenuShutdownError, PhysicalSize,
     PopupSurface, Unrepresentable, WindowBasis, WindowPoint,
@@ -115,7 +115,7 @@ impl X11MenuHost {
             Arc::clone(&popup) as Arc<dyn PopupSurface>
         )?);
         let thread = std::thread::Builder::new()
-            .name("jfn-x11-menu".into())
+            .name("cozyfin-x11-menu".into())
             .spawn({
                 let (popup, engine) = (Arc::clone(&popup), Arc::clone(&engine));
                 move || {
@@ -171,7 +171,7 @@ impl MenuHost for X11MenuHost {
         menu.engine.open(req)
     }
 
-    fn hide(&self, handle: MenuHandle) -> Result<(), jfn_platform_abi::MenuHideError> {
+    fn hide(&self, handle: MenuHandle) -> Result<(), cozyfin_platform_abi::MenuHideError> {
         self.menu
             .get()
             .map_or(Ok(()), |menu| menu.engine.hide(handle))
@@ -323,7 +323,7 @@ impl Phase {
 
 struct Window {
     generation: Generation,
-    logical: jfn_platform_abi::LogicalSize,
+    logical: cozyfin_platform_abi::LogicalSize,
     win: XWindow,
     gc: Gcontext,
     buf: ShmBuffer,
@@ -656,7 +656,7 @@ struct MenuSite {
     root: XWindow,
     parent_x: i32,
     parent_y: i32,
-    scale: jfn_platform_abi::Scale,
+    scale: cozyfin_platform_abi::Scale,
     root_w: i32,
     root_h: i32,
 }

@@ -22,3 +22,6 @@ third_party/*
 .idea/
 *.swp
 .cache/
+
+# Local reference copies and old versions
+/Backups/

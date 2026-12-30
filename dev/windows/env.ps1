@@ -13,7 +13,7 @@ if (-not $env:VSINSTALLDIR) {
         $VsPath = & $VsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
         $VcVars = Join-Path $VsPath "VC\Auxiliary\Build\vcvars64.bat"
         if (Test-Path $VcVars) {
-            $TempBat = Join-Path $env:TEMP "jfn_vcvars_build.bat"
+            $TempBat = Join-Path $env:TEMP "cozyfin_vcvars_build.bat"
             Set-Content $TempBat -Value ('@call "' + $VcVars + '"') -Encoding ASCII
             Add-Content $TempBat -Value '@set' -Encoding ASCII
             cmd /c $TempBat | ForEach-Object {
@@ -33,7 +33,7 @@ if (-not $env:VSINSTALLDIR) {
     }
 }
 
-# bindgen (used by jfn-mpv's build.rs) dlopens libclang at build time.
+# bindgen (used by cozyfin-mpv's build.rs) dlopens libclang at build time.
 # The mingw-w64-clang-*-llvm package ships libclang.dll under msys64's
 # msystem prefix; point bindgen at it (mirrors .github/workflows/build-windows.yml).
 if (-not $env:LIBCLANG_PATH) {
@@ -63,7 +63,7 @@ if (-not $env:LIBCLANG_PATH) {
     }
 }
 
-# jfn-mpv's build script resolves mpv (and, on Windows, ffmpeg) headers from
+# cozyfin-mpv's build script resolves mpv (and, on Windows, ffmpeg) headers from
 # EXTERNAL_MPV_DIR; without it, avcodec discovery falls back to pkg-config and
 # finds msys64's mingw ffmpeg, whose headers don't parse under the MSVC target.
 if (-not $env:EXTERNAL_MPV_DIR) {

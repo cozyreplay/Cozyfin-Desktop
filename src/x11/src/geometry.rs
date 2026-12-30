@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use jfn_color::Rgb;
+use cozyfin_color::Rgb;
 use tokio::sync::{Notify, watch};
 use x11rb::connection::Connection;
 use x11rb::errors::{ConnectionError, ReplyError, ReplyOrIdError};
@@ -17,9 +17,9 @@ use x11rb::protocol::{ErrorKind, Event};
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 
-use jfn_platform_abi::Overlay;
-use jfn_playback::CoordinatorHandle;
-use jfn_playback::lifecycle::LifecycleEvent;
+use cozyfin_platform_abi::Overlay;
+use cozyfin_playback::CoordinatorHandle;
+use cozyfin_playback::lifecycle::LifecycleEvent;
 
 use crate::conn_source::{X11Source, X11SourceError};
 use crate::input::OverlayInputError;
@@ -64,9 +64,9 @@ impl Handle {
     /// # Errors
     ///
     /// Returns the geometry thread's failure or panic.
-    pub fn join(self) -> Result<(), jfn_platform_abi::DetachError> {
+    pub fn join(self) -> Result<(), cozyfin_platform_abi::DetachError> {
         self.stop.notify_one();
-        jfn_platform_abi::DetachError::finished("X11 geometry", self.join.join())
+        cozyfin_platform_abi::DetachError::finished("X11 geometry", self.join.join())
     }
 }
 
@@ -115,7 +115,7 @@ pub fn start(
     let stop = Arc::new(Notify::new());
     let loop_stop = stop.clone();
     let join = std::thread::Builder::new()
-        .name("jfn-x11-geometry".into())
+        .name("cozyfin-x11-geometry".into())
         .spawn(move || {
             let shutdown = playback.shutdown().clone();
             geometry_thread_body(
@@ -137,7 +137,7 @@ struct GeoWork {
     ph: i32,
     fullscreen: bool,
     maximized: bool,
-    scale: jfn_platform_abi::Scale,
+    scale: cozyfin_platform_abi::Scale,
     structures: HashMap<SurfaceId, StructureSurface>,
     fsm: HashMap<SurfaceId, OverlayState>,
     passthrough: HashSet<SurfaceId>,

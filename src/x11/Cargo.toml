@@ -1,12 +1,12 @@
 [package]
-name = "jfn-x11"
+name = "cozyfin-x11"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-name = "jfn_x11"
+name = "cozyfin_x11"
 crate-type = ["rlib"]
 
 [dependencies]
@@ -18,15 +18,15 @@ parking_lot.workspace = true
 arc-swap.workspace = true
 cef.workspace = true
 slotmap.workspace = true
-jfn-color = { path = "../color" }
-jfn-compositor-core = { path = "../compositor_core" }
-jfn-gpu-paint = { path = "../gpu_paint" }
-jfn-input = { path = "../input" }
-jfn-linux-util = { path = "../linux_util" }
-jfn-mpv = { path = "../mpv" }
-jfn-paths = { path = "../paths" }
-jfn-platform-abi = { path = "../platform_abi" }
-jfn-playback = { path = "../playback" }
+cozyfin-color = { path = "../color" }
+cozyfin-compositor-core = { path = "../compositor_core" }
+cozyfin-gpu-paint = { path = "../gpu_paint" }
+cozyfin-input = { path = "../input" }
+cozyfin-linux-util = { path = "../linux_util" }
+cozyfin-mpv = { path = "../mpv" }
+cozyfin-paths = { path = "../paths" }
+cozyfin-platform-abi = { path = "../platform_abi" }
+cozyfin-playback = { path = "../playback" }
 gethostname.workspace = true
 memmap2 = "0.9"
 nix.workspace = true

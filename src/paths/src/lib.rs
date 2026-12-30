@@ -13,8 +13,8 @@ use std::io;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-const APP_DIR_NAME: &str = "jellium-desktop";
-const LOG_FILE_NAME: &str = "jellium-desktop.log";
+const APP_DIR_NAME: &str = "cozyfin-desktop";
+const LOG_FILE_NAME: &str = "cozyfin-desktop.log";
 const DEFAULT_LOG_TO_FILE: bool = cfg!(not(target_os = "linux"));
 
 /// The directories this process keeps its files in: the ones the command line
