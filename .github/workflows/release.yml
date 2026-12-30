@@ -36,16 +36,18 @@ jobs:
     needs: version
     uses: ./.github/workflows/build-linux-flatpak.yml
 
-  macos:
-    needs: version
-    uses: ./.github/workflows/build-macos.yml
+  # Paused for now, so releases have no macOS download. To bring it back, also
+  # add it to the draft's needs and drop --partial below.
+  # macos:
+  #   needs: version
+  #   uses: ./.github/workflows/build-macos.yml
 
   windows:
     needs: version
     uses: ./.github/workflows/build-windows.yml
 
   draft:
-    needs: [linux-appimage, linux-flatpak, macos, windows]
+    needs: [linux-appimage, linux-flatpak, windows]
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -64,7 +66,7 @@ jobs:
           ls -l dist
 
       - name: Write latest.json
-        run: cargo xtask manifest --dist dist
+        run: cargo xtask manifest --dist dist --partial
 
       - name: Create the draft release
         run: |

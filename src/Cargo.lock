@@ -553,7 +553,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-cef"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "cef",
  "cozyfin-color",
@@ -581,18 +581,18 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-color"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "cozyfin-compositor-core"
-version = "0.1.0-dev"
+version = "0.1.0"
 
 [[package]]
 name = "cozyfin-config"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "cozyfin-paths",
  "cozyfin-platform-abi",
@@ -606,7 +606,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-gpu-paint"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "ash",
  "khronos-egl",
@@ -627,7 +627,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-input"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "cozyfin-platform-abi",
  "cozyfin-playback",
@@ -637,7 +637,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-jellyfin"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -647,7 +647,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-js-json"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-linux-util"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "clap",
  "cozyfin-gpu-paint",
@@ -680,7 +680,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-logging"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "memchr",
  "nix",
@@ -697,7 +697,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-macos"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "block2",
  "cef",
@@ -730,7 +730,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-mpv"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "bindgen",
  "cozyfin-color",
@@ -743,7 +743,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-paths"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "dirs",
  "nix",
@@ -752,7 +752,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-platform-abi"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "cef",
  "cozyfin-color",
@@ -771,7 +771,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-playback"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "cozyfin-color",
  "cozyfin-mpv",
@@ -784,7 +784,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-rust"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "clap",
  "cozyfin-cef",
@@ -832,7 +832,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-wayland"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "cef",
  "cozyfin-color",
@@ -861,7 +861,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-windows"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "cef",
  "cozyfin-color",
@@ -881,7 +881,7 @@ dependencies = [
 
 [[package]]
 name = "cozyfin-x11"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "arc-swap",
  "cef",
@@ -6020,7 +6020,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "cargo-lock",
