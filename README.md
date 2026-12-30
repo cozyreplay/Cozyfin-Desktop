@@ -1,3 +1,5 @@
+<div align="center">
+
 # Cozyfin Desktop
 
 <img src="media/cozyfinmedia.png" alt="Cozyfin" width="480">
@@ -7,6 +9,8 @@ An unofficial [Jellyfin](https://jellyfin.org) desktop client built on [CEF](htt
 Cozyfin Desktop is based on [Jellium Desktop](https://github.com/andrewrabert/jellium-desktop).
 
 Cozyfin Desktop is intended for Jellyfin 12.4.
+
+</div>
 
 ## Screenshots
 
